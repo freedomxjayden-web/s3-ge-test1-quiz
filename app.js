@@ -10,8 +10,18 @@
     zh: {
       appTitle: "S3 GE Test 1 刷題練習",
       appSub: "Self-test 分類溫習系統",
+      navGrammar: "語法表",
       navWrongBank: "錯題本",
       navHistory: "作答紀錄",
+      btnBack: "返回",
+      btnBackQuiz: "返回答題",
+      grammarHeading: "語法轉換 ＆ Tenses 速查表",
+      grammarDesc: "GE Test 1 必考：代名詞、間接問句時態與字詞轉換、唔使轉清單及 7 大時態總表",
+      gramTabAll: "全部速查",
+      gramTabPronouns: "1. 代名詞轉換",
+      gramTabBackshift: "2. 間接引語時態",
+      gramTabWords: "3. 時間/地點字",
+      gramTabTenses: "4. Tenses 總表",
       btnResume: "繼續練習",
       btnDiscard: "放棄",
       resumeTitle: (name) => `有未完成的練習：${name}`,
@@ -122,8 +132,18 @@
     en: {
       appTitle: "S3 GE Test 1 Quiz",
       appSub: "Self-test Categorized Practice",
+      navGrammar: "Grammar",
       navWrongBank: "Wrong Bank",
       navHistory: "History",
+      btnBack: "Back",
+      btnBackQuiz: "Back to Quiz",
+      grammarHeading: "Reported Speech & Tenses Cheat Sheet",
+      grammarDesc: "Complete conversion tables for Pronouns, Tense Backshift, Time/Place words, No-Change rules & 7 Tenses.",
+      gramTabAll: "All Tables",
+      gramTabPronouns: "1. Pronouns",
+      gramTabBackshift: "2. Tense Backshift",
+      gramTabWords: "3. Time & Place",
+      gramTabTenses: "4. Tenses Table",
       btnResume: "Resume",
       btnDiscard: "Discard",
       resumeTitle: (name) => `Unfinished session: ${name}`,
@@ -238,6 +258,8 @@
   let theme = localStorage.getItem(STORAGE_KEY_THEME) || "light";
   let history = loadHistory();
   let currentView = "home";
+  let grammarReturnView = "home";
+  let grammarActiveTab = "all";
   let historyCategoryFilter = "all";
   let currentRecordId = null;
   let resultFilter = "all";
@@ -513,6 +535,7 @@
     else if (currentView === "result") renderResult();
     else if (currentView === "wrong-bank") renderWrongBank();
     else if (currentView === "u3-hub") renderU3Hub();
+    else if (currentView === "grammar") renderGrammarSheet();
     else if (currentView === "history") renderHistory();
     else if (currentView === "record-detail") renderRecordDetail();
   }
@@ -1296,6 +1319,216 @@
     });
   }
 
+  // ================= GRAMMAR CHEAT SHEET VIEW =================
+  function renderGrammarSheet() {
+    const backLabel = document.getElementById("grammarBackLabel");
+    backLabel.textContent = grammarReturnView === "quiz" ? t("btnBackQuiz") : t("btnBackHome");
+
+    document.querySelectorAll("#grammarTabs .filter-chip").forEach((chip) => {
+      chip.classList.toggle("active", chip.dataset.tab === grammarActiveTab);
+    });
+
+    const isZh = lang === "zh";
+    const show = (tab) => grammarActiveTab === "all" || grammarActiveTab === tab;
+    const sections = [];
+
+    if (show("pronouns")) {
+      sections.push(`
+        <div class="grammar-card">
+          <h2>${isZh ? "一、代名詞（Pronouns）全部轉換表" : "1. Pronouns & Possessives Conversion"}</h2>
+          <div class="grammar-callout">
+            <strong>${isZh ? "間接問句 4 步防扣分口訣：" : "4-Step Reported Question Checklist:"}</strong>
+            <ul>
+              <li>${isZh ? "<strong>連詞</strong>：Yes/No 問句加 <code>if / whether</code>；Wh- 問句保留疑問詞（<strong>切忌加 if</strong>）。" : "<strong>Connector</strong>: Use <code>if / whether</code> for Yes/No questions; keep the Wh- word (<strong>never add 'if'</strong>)."}</li>
+              <li>${isZh ? "<strong>語序</strong>：改回<strong>直述句語序（主詞 + 動詞）</strong>，刪走助動詞 <code>do / does / did</code>。" : "<strong>Word order</strong>: Statement order (Subject + Verb); drop <code>do / does / did</code>."}</li>
+              <li>${isZh ? "<strong>代名詞口訣</strong>：第一人稱 (I/we) 跟<strong>說話者</strong>轉；第二人稱 (you) 跟<strong>聽話者</strong>轉；<strong>第三人稱 (he/she/it/they) ✅ 唔使轉！</strong>" : "<strong>Pronouns</strong>: 1st person (I/we) → Speaker; 2nd person (you) → Listener; <strong>3rd person (he/she/it/they) ✅ No change!</strong>"}</li>
+              <li>${isZh ? "<strong>標點</strong>：刪引號，<strong>句尾一定要用句號 <code>.</code>（不可用 <code>?</code>）</strong>。" : "<strong>Punctuation</strong>: Remove quotes and end with a period <code>.</code> (never <code>?</code>)."}</li>
+            </ul>
+          </div>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>${isZh ? "人稱" : "Person"}</th>
+                  <th>${isZh ? "主格 (Subject)" : "Subject"}</th>
+                  <th>${isZh ? "受格 (Object)" : "Object"}</th>
+                  <th>${isZh ? "所有格形容詞 (+名詞)" : "Poss. Adj."}</th>
+                  <th>${isZh ? "所有格代名詞" : "Poss. Pron."}</th>
+                  <th>${isZh ? "反身代名詞" : "Reflexive"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>${isZh ? "我" : "1st (sg)"}</td><td><code>I</code></td><td><code>me</code></td><td><code>my</code></td><td><code>mine</code></td><td><code>myself</code></td></tr>
+                <tr><td>${isZh ? "你（單數）" : "2nd (sg)"}</td><td><code>you</code></td><td><code>you</code></td><td><code>your</code></td><td><code>yours</code></td><td><code>yourself</code></td></tr>
+                <tr><td>${isZh ? "你們（複數）" : "2nd (pl)"}</td><td><code>you</code></td><td><code>you</code></td><td><code>your</code></td><td><code>yours</code></td><td><code>yourselves</code></td></tr>
+                <tr><td>${isZh ? "他（✅唔使轉）" : "3rd (m) ✅"}</td><td><code>he</code></td><td><code>him</code></td><td><code>his</code></td><td><code>his</code></td><td><code>himself</code></td></tr>
+                <tr><td>${isZh ? "她（✅唔使轉）" : "3rd (f) ✅"}</td><td><code>she</code></td><td><code>her</code></td><td><code>her</code></td><td><code>hers</code></td><td><code>herself</code></td></tr>
+                <tr><td>${isZh ? "它（✅唔使轉）" : "3rd (n) ✅"}</td><td><code>it</code></td><td><code>it</code></td><td><code>its</code></td><td>—</td><td><code>itself</code></td></tr>
+                <tr><td>${isZh ? "我們" : "1st (pl)"}</td><td><code>we</code></td><td><code>us</code></td><td><code>our</code></td><td><code>ours</code></td><td><code>ourselves</code></td></tr>
+                <tr><td>${isZh ? "他們（✅唔使轉）" : "3rd (pl) ✅"}</td><td><code>they</code></td><td><code>them</code></td><td><code>their</code></td><td><code>theirs</code></td><td><code>themselves</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `);
+    }
+
+    if (show("backshift")) {
+      sections.push(`
+        <div class="grammar-card">
+          <h2>${isZh ? "二、間接引語 Tenses（時態）＆ 情態動詞轉換表" : "2. Tense Backshift & Modals"}</h2>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>${isZh ? "原句時態 (Direct)" : "Direct Speech"}</th>
+                  <th>${isZh ? "轉換後 (Indirect)" : "Indirect Speech"}</th>
+                  <th>${isZh ? "實戰例子" : "Example"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Present Simple</strong> (<code>V / V-s / am,is,are</code>)</td><td class="arrow-col">→ <strong>Past Simple</strong> (<code>V-ed / was,were</code>)</td><td><code>like</code> → <code>liked</code>; <code>is there</code> → <code>there was</code></td></tr>
+                <tr><td><strong>Present Continuous</strong> (<code>am/is/are + V-ing</code>)</td><td class="arrow-col">→ <strong>Past Continuous</strong> (<code>was/were + V-ing</code>)</td><td><code>are playing</code> → <code>were playing</code></td></tr>
+                <tr><td><strong>Present Perfect</strong> (<code>have/has + V3</code>)</td><td class="arrow-col">→ <strong>Past Perfect</strong> (<code>had + V3</code>)</td><td><code>Have you been</code> → <code>he had been</code></td></tr>
+                <tr><td><strong>Present Perfect Cont.</strong> (<code>have/has been V-ing</code>)</td><td class="arrow-col">→ <strong>Past Perfect Cont.</strong> (<code>had been V-ing</code>)</td><td><code>have been waiting</code> → <code>had been waiting</code></td></tr>
+                <tr><td><strong>Past Simple</strong> (<code>did + V / V-ed / was,were</code>)</td><td class="arrow-col">→ <strong>Past Perfect</strong> (<code>had + V3 / had been</code>)</td><td><code>Did...eat</code> → <code>had eaten</code>; <strong><code>Did...have</code> → <code>had had</code></strong></td></tr>
+                <tr><td><strong>Past Continuous</strong> (<code>was/were + V-ing</code>)</td><td class="arrow-col">→ <strong>Past Perfect Cont.</strong> (<code>had been + V-ing</code>)</td><td><code>was reading</code> → <code>had been reading</code></td></tr>
+                <tr><td><code>will + V</code></td><td class="arrow-col">→ <code>would + V</code></td><td><code>will be</code> → <code>would be</code></td></tr>
+                <tr><td><code>am/is/are going to</code></td><td class="arrow-col">→ <code>was/were going to</code></td><td><code>is going to</code> → <code>was going to</code></td></tr>
+                <tr><td><code>can</code> / <code>may</code></td><td class="arrow-col">→ <code>could</code> / <code>might</code></td><td><code>Can you</code> → <code>if he could</code></td></tr>
+                <tr><td><code>must</code> ${isZh ? "（義務）" : "(obligation)"} / <code>have to</code></td><td class="arrow-col">→ <code>had to</code></td><td><code>Must we be</code> → <code>if they had to be</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grammar-callout no-change">
+            <strong>${isZh ? "✅ 邊啲 Tenses ＆ 情態動詞「唔使轉」？" : "✅ What does NOT change?"}</strong>
+            <ul>
+              <li><code>Past Perfect (had + V3)</code> ＆ <code>Past Perfect Continuous (had been + V-ing)</code></li>
+              <li><code>would / could / should / might / ought to / used to / had better</code></li>
+              <li>${isZh ? "客觀事實／普遍真理（如 <em>The sun rises in the east.</em>）" : "Universal truths / scientific facts"}</li>
+              <li>${isZh ? "主句動詞係現在式／現在完成式（如 <em>She asks / has asked...</em>）" : "When the reporting verb is in present tense (<em>asks / has asked</em>)"}</li>
+            </ul>
+          </div>
+        </div>
+      `);
+    }
+
+    if (show("words")) {
+      sections.push(`
+        <div class="grammar-card">
+          <h2>${isZh ? "三、時間、地點、指示詞轉換表" : "3. Time, Place & Demonstratives"}</h2>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>${isZh ? "原句 (Direct)" : "Direct Speech"}</th>
+                  <th>${isZh ? "轉換後 (Indirect)" : "Indirect Speech"}</th>
+                  <th>${isZh ? "例子" : "Example"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>this</code> / <code>these</code></td><td class="arrow-col">→ <code>that</code> / <code>those</code></td><td><code>this classroom</code> → <code>that classroom</code></td></tr>
+                <tr><td><code>here</code></td><td class="arrow-col">→ <code>there</code></td><td><code>here</code> → <code>there</code></td></tr>
+                <tr><td><code>now</code></td><td class="arrow-col">→ <code>then</code> / <code>at that time</code></td><td><code>now</code> → <code>then</code></td></tr>
+                <tr><td><code>today</code> / <code>tonight</code></td><td class="arrow-col">→ <code>that day</code> / <code>that night</code></td><td><code>today</code> → <code>that day</code></td></tr>
+                <tr><td><code>this morning / afternoon / week</code></td><td class="arrow-col">→ <code>that morning / afternoon / week</code></td><td><code>this afternoon</code> → <code>that afternoon</code></td></tr>
+                <tr><td><code>yesterday</code></td><td class="arrow-col">→ <code>the day before</code> / <code>the previous day</code></td><td><code>yesterday</code> → <code>the day before</code></td></tr>
+                <tr><td><code>tomorrow</code></td><td class="arrow-col">→ <code>the next day</code> / <code>the following day</code></td><td><code>tomorrow</code> → <code>the next day</code></td></tr>
+                <tr><td><code>last night / week / year</code></td><td class="arrow-col">→ <code>the ... before</code> / <code>the previous ...</code></td><td><code>last week</code> → <code>the week before</code></td></tr>
+                <tr><td><code>next week / month / year</code></td><td class="arrow-col">→ <code>the next / the following ...</code></td><td><code>next year</code> → <code>the following year</code></td></tr>
+                <tr><td><code>... ago</code></td><td class="arrow-col">→ <code>... before</code></td><td><code>an hour ago</code> → <code>an hour before</code></td></tr>
+                <tr><td><code>come</code> / <code>bring</code> ${isZh ? "*(視語境)*" : "*(context)*"}</td><td class="arrow-col">→ <code>go</code> / <code>take</code></td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grammar-callout no-change">
+            <strong>${isZh ? "✅ 邊啲字「唔使轉」？" : "✅ Words that do NOT change:"}</strong>
+            <ul>
+              <li>${isZh ? "具體鐘點／星期／年份：<code>by five o'clock</code>, <code>on Monday</code>, <code>in 2026</code>" : "Fixed clock times, days, years: <code>by five o'clock</code>, <code>on Monday</code>"}</li>
+              <li>${isZh ? "具體地點名詞：<code>to Macao</code>, <code>to the library</code>, <code>at the hall</code>, <code>in the cage</code>" : "Specific places: <code>to Macao</code>, <code>to the library</code>, <code>at the hall</code>"}</li>
+              <li>${isZh ? "已經係遠指嘅詞：<code>that</code>, <code>those</code>, <code>there</code>, <code>then</code>, <code>the day before</code>" : "Already-shifted words: <code>that</code>, <code>those</code>, <code>there</code>, <code>then</code>"}</li>
+              <li>${isZh ? "一般副詞：<code>again</code>, <code>always</code>, <code>in his free time</code>, <code>on TV</code>" : "General adverbs/phrases: <code>again</code>, <code>always</code>, <code>on TV</code>"}</li>
+            </ul>
+          </div>
+        </div>
+      `);
+    }
+
+    if (show("tenses")) {
+      sections.push(`
+        <div class="grammar-card">
+          <h2>${isZh ? "四、GE Test 1 必考 7 大 Tenses 總表" : "4. GE Test 1 Master Tenses Table"}</h2>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>${isZh ? "時態" : "Tense"}</th>
+                  <th>${isZh ? "公式" : "Form"}</th>
+                  <th>${isZh ? "核心用法" : "Usage"}</th>
+                  <th>${isZh ? "必認關鍵字 (Signal Words)" : "Signal Words"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Present Simple</strong><br>${isZh ? "現在簡單式" : ""}</td>
+                  <td><code>V / V-s</code><br><code>Do/Does + S + V?</code></td>
+                  <td>${isZh ? "習慣、事實、狀態動詞 (know)、<strong>時間表行程</strong>" : "Habits, facts, stative verbs (know), <strong>timetables</strong>"}</td>
+                  <td><code>every year</code>, <code>always</code>, <code>usually</code>, <code>starts/finishes</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Present Continuous</strong><br>${isZh ? "現在進行式" : ""}</td>
+                  <td><code>am/is/are + V-ing</code></td>
+                  <td>${isZh ? "此刻正在發生、現階段進行中" : "Happening right now / around now"}</td>
+                  <td><code>now</code>, <code>Look!</code>, <code>Listen!</code>, <code>at the moment</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Present Perfect</strong><br>${isZh ? "現在完成式" : ""}</td>
+                  <td><code>have/has + V3</code></td>
+                  <td>${isZh ? "過去持續至今、對現在有結果／影響、經驗" : "Past to present, present result, experience"}</td>
+                  <td><code>since</code>, <code>for</code>, <code>already</code>, <code>yet</code>, <code>ever</code>, <code>just</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Past Simple</strong><br>${isZh ? "過去簡單式" : ""}</td>
+                  <td><code>V-ed / was,were</code><br><code>Did + S + V?</code></td>
+                  <td>${isZh ? "<strong>明確過去時間</strong>已完成的動作" : "Finished action at a <strong>specific past time</strong>"}</td>
+                  <td><code>yesterday</code>, <code>... ago</code>, <code>last week</code>, <code>when I called</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Past Continuous</strong><br>${isZh ? "過去進行式" : ""}</td>
+                  <td><code>was/were + V-ing</code></td>
+                  <td>${isZh ? "過去某一刻正在進行（常被 <code>when + 過去式</code> 打斷）" : "In progress at a past moment (<code>when + Past Simple</code>)"}</td>
+                  <td><code>when + Past Simple</code>, <code>while</code>, <code>at 8 p.m. yesterday</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Past Perfect</strong><br>${isZh ? "過去完成式" : ""}</td>
+                  <td><code>had + V3</code></td>
+                  <td>${isZh ? "「過去的過去」：在另一過去動作<strong>之前已完成</strong>" : "Completed <strong>before</strong> another past event"}</td>
+                  <td><code>by the time + Past Simple</code>, <code>before</code>, <code>already</code> (past)</td>
+                </tr>
+                <tr>
+                  <td><strong>Past Perfect Cont.</strong><br>${isZh ? "過去完成進行式" : ""}</td>
+                  <td><code>had been + V-ing</code></td>
+                  <td>${isZh ? "在另一過去動作前<strong>一直持續了一段時間</strong>" : "Ongoing <strong>for a duration</strong> up to a past event"}</td>
+                  <td><strong><code>${isZh ? "for + 時段" : "for + duration"}</code> + <code>before + Past Simple</code></strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grammar-callout warn">
+            <strong>${isZh ? "⚡ 考試最易混淆速分法：" : "⚡ Quick Exam Traps:"}</strong>
+            <ul>
+              <li>${isZh ? "<strong>Past Simple vs Present Perfect</strong>：見到 <code>yesterday / an hour ago</code> 必用 <strong>Past Simple</strong>；見到 <code>since / yet / already</code>（現在語境）用 <strong>Present Perfect</strong>。" : "<strong>Past Simple vs Present Perfect</strong>: Use Past Simple with <code>yesterday / ago</code>; Present Perfect with <code>since / yet / already</code>."}</li>
+              <li>${isZh ? "<strong>Past Perfect vs Past Perfect Cont.</strong>：強調「已發生／完成」(<code>already / by the time</code>) → <code>had + V3</code>；強調「持續咗幾耐」(<code>for 15 minutes / for several weeks</code>) → <code>had been + V-ing</code>。" : "<strong>Past Perfect vs Cont.</strong>: Finished result → <code>had + V3</code>; duration (<code>for 15 mins</code>) → <code>had been + V-ing</code>."}</li>
+              <li>${isZh ? "<strong>特例</strong>：<code>we'd better</code> (had better) 後面永遠接<strong>原形動詞</strong>（<code>we'd better make</code>）。" : "<strong>Special</strong>: <code>'d better</code> (had better) + bare infinitive (<code>make</code>)."}</li>
+            </ul>
+          </div>
+        </div>
+      `);
+    }
+
+    document.getElementById("grammarContent").innerHTML = sections.join("");
+  }
+
   // ================= WRONG BANK VIEW =================
   function renderWrongBank() {
     updateTopbarBadges();
@@ -1459,6 +1692,32 @@
     }
     showView("home");
     renderHome();
+  });
+
+  document.getElementById("grammarNavBtn").addEventListener("click", () => {
+    if (currentView !== "grammar") {
+      grammarReturnView = currentView === "quiz" ? "quiz" : "home";
+      if (currentView === "quiz" && session && !session.completedRecord) saveActiveSession();
+    }
+    showView("grammar");
+    renderGrammarSheet();
+  });
+
+  document.getElementById("grammarBackBtn").addEventListener("click", () => {
+    if (grammarReturnView === "quiz" && session) {
+      showView("quiz");
+      renderQuizQuestion();
+    } else {
+      showView("home");
+      renderHome();
+    }
+  });
+
+  document.querySelectorAll("#grammarTabs .filter-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      grammarActiveTab = chip.dataset.tab;
+      renderGrammarSheet();
+    });
   });
 
   document.getElementById("wrongBankNavBtn").addEventListener("click", () => {

@@ -18,6 +18,11 @@
       </button>
 
       <div class="topbar-actions">
+        <button class="nav-btn" id="grammarNavBtn" type="button">
+          <span>📚</span>
+          <span data-i18n="navGrammar">語法表</span>
+        </button>
+
         <button class="nav-btn" id="wrongBankNavBtn" type="button">
           <span>📌</span>
           <span data-i18n="navWrongBank">錯題本</span>
@@ -308,6 +313,31 @@
       </div>
 
       <div id="u3FlashcardGrid" class="flashcard-grid"></div>
+    </section>
+
+    <!-- ================= GRAMMAR CHEAT SHEET VIEW ================= -->
+    <section id="view-grammar" class="view">
+      <div class="history-header">
+        <div class="history-header-left">
+          <button class="btn btn-ghost" id="grammarBackBtn" type="button">
+            ← <span id="grammarBackLabel" data-i18n="btnBack">返回</span>
+          </button>
+          <div>
+            <h1 class="section-title" data-i18n="grammarHeading">語法轉換 ＆ Tenses 速查表</h1>
+            <p class="section-desc" data-i18n="grammarDesc">GE Test 1 必考：代名詞、間接問句時態與字詞轉換、唔使轉清單及 7 大時態總表</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grammar-tabs" id="grammarTabs">
+        <button class="filter-chip active" data-tab="all" type="button" data-i18n="gramTabAll">全部速查</button>
+        <button class="filter-chip" data-tab="pronouns" type="button" data-i18n="gramTabPronouns">1. 代名詞轉換</button>
+        <button class="filter-chip" data-tab="backshift" type="button" data-i18n="gramTabBackshift">2. 間接引語時態</button>
+        <button class="filter-chip" data-tab="words" type="button" data-i18n="gramTabWords">3. 時間/地點字</button>
+        <button class="filter-chip" data-tab="tenses" type="button" data-i18n="gramTabTenses">4. Tenses 總表</button>
+      </div>
+
+      <div id="grammarContent" class="grammar-content"></div>
     </section>
 
     <!-- ================= WRONG BANK VIEW ================= -->
