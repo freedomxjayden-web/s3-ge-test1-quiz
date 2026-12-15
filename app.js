@@ -57,8 +57,29 @@
       typeFill: "填充題",
       fillPlaceholder: "輸入答案，例如 to buy / not playing",
       btnCheckAnswer: "提交答案",
+      btnHint: "提示",
+      btnHintMore: "更多提示",
       btnRevealAnswer: "看答案",
       revealedLabel: "（已查看答案）",
+      requeueBadge: "🔁 錯題強化",
+      requeueNotice: "已安排於 2 題後再次出現，幫你加深記憶！",
+      u3HubTitle: "26-27_S3_U3_Meanings 記憶強化區",
+      u3HubDesc: "先翻卡記熟 → 選擇配對 → 漸進提示拼寫（錯題會於 2 題後自動重考）→ 語境填充",
+      u3ModeMcTitle: "🎯 釋義選擇配對（8 題）",
+      u3ModeMcDesc: "看英文釋義從 4 個單字選出正解，快速建立印象",
+      u3ModeSpellTitle: "✍️ 核心釋義默寫（8 題）",
+      u3ModeSpellDesc: "支援兩段式字母提示 ＋ 錯題 2 題後自動重考",
+      u3ModeGapTitle: "📝 課文語境填充（26 題）",
+      u3ModeGapDesc: "活動冊 Part II–IV，附字庫點擊填入與詳解",
+      u3ModeAllTitle: "🚀 全部 U3 綜合刷題（34 題）",
+      u3ModeAllDesc: "Part I–IV 一次過練習，錯題自動即時重考",
+      u3FlashcardsTitle: "🃏 Part I 核心釋義速記卡（點擊翻面）",
+      u3FlashcardsSub: "正面看釋義想單字，點卡片翻開看拼法、中文意思與例句",
+      btnFlipAll: "全部翻開 / 蓋上",
+      tapToFlip: "點擊翻看答案 →",
+      u3McLabel: "U3 釋義選擇配對",
+      u3SpellLabel: "U3 核心釋義默寫",
+      u3GapLabel: "U3 語境填充",
       fillTip: "輸入答案後按 Enter 提交（不區分大小寫；不懂可按「看答案」）",
       feedbackCorrect: "✓ 答對了！",
       feedbackWrong: "✗ 答錯了",
@@ -148,8 +169,29 @@
       typeFill: "Fill in the Blank",
       fillPlaceholder: "Type your answer, e.g. to buy / not playing",
       btnCheckAnswer: "Check Answer",
+      btnHint: "Hint",
+      btnHintMore: "More Hint",
       btnRevealAnswer: "Show Answer",
       revealedLabel: "(Revealed)",
+      requeueBadge: "🔁 Review Again",
+      requeueNotice: "Queued to reappear in 2 questions to lock it into memory!",
+      u3HubTitle: "26-27_S3_U3_Meanings Memory Hub",
+      u3HubDesc: "Flip cards first → MC Match → Spelling with hints (missed words reappear in 2 Qs) → Context Gap-fill",
+      u3ModeMcTitle: "🎯 Meaning MC Match (8 Qs)",
+      u3ModeMcDesc: "Pick the matching word from 4 choices to build quick recognition",
+      u3ModeSpellTitle: "✍️ Core Meaning Spelling (8 Qs)",
+      u3ModeSpellDesc: "2-stage letter hints + automatic spaced re-practice on mistakes",
+      u3ModeGapTitle: "📝 Context Gap-fill (26 Qs)",
+      u3ModeGapDesc: "Activity Book Part II–IV with clickable word-bank chips",
+      u3ModeAllTitle: "🚀 All U3 Vocab (34 Qs)",
+      u3ModeAllDesc: "Practice Part I–IV together with automatic mistake reinforcement",
+      u3FlashcardsTitle: "🃏 Part I Core Meanings Flashcards (Tap to flip)",
+      u3FlashcardsSub: "Read the definition, recall the word, then tap to check spelling, Chinese meaning & example",
+      btnFlipAll: "Flip All / Reset",
+      tapToFlip: "Tap to reveal →",
+      u3McLabel: "U3 Meaning Match",
+      u3SpellLabel: "U3 Meaning Spelling",
+      u3GapLabel: "U3 Context Gap-fill",
       fillTip: "Press Enter to submit (case-insensitive, or click 'Show Answer')",
       feedbackCorrect: "✓ Correct!",
       feedbackWrong: "✗ Incorrect",
@@ -315,6 +357,7 @@
     if (catId === "__wrong__") return t("wrongPracticeTitle");
     if (catId === "__all__") return t("allModeTitle");
     if (catId === "__custom__") return customLabel ? `${t("customModePrefix")}${customLabel}` : t("customFilterChip");
+    if (customLabel) return customLabel;
     const cat = getCategoryById(catId);
     if (!cat) return catId;
     return lang === "zh" ? `${cat.code} · ${cat.nameZh}` : cat.nameEn;
@@ -324,6 +367,7 @@
     if (catId === "__wrong__") return t("wrongPracticeTitle");
     if (catId === "__all__") return t("allModeTitle");
     if (catId === "__custom__") return customLabel ? `${t("customModePrefix")}${customLabel}` : t("customFilterChip");
+    if (customLabel) return customLabel;
     const cat = getCategoryById(catId);
     if (!cat) return catId;
     return cat.code;
@@ -468,6 +512,7 @@
     else if (currentView === "quiz") renderQuizQuestion();
     else if (currentView === "result") renderResult();
     else if (currentView === "wrong-bank") renderWrongBank();
+    else if (currentView === "u3-hub") renderU3Hub();
     else if (currentView === "history") renderHistory();
     else if (currentView === "record-detail") renderRecordDetail();
   }
@@ -624,6 +669,9 @@
             if (selectedCatIds.has(cat.id)) selectedCatIds.delete(cat.id);
             else selectedCatIds.add(cat.id);
             renderHome();
+          } else if (cat.id === "u3-meanings") {
+            showView("u3-hub");
+            renderU3Hub();
           } else {
             startQuiz(cat.id, qs.map((q) => ({ ...q, categoryId: cat.id })));
           }
@@ -656,6 +704,104 @@
     });
   }
 
+  // Build masked letter hint (level 1: first+last letter; level 2: ~50% letters revealed)
+  function buildLetterMask(answer, level) {
+    return answer
+      .split(" ")
+      .map((word) => {
+        if (word.length <= 2) return word[0] + "_".repeat(Math.max(0, word.length - 1));
+        return word
+          .split("")
+          .map((ch, idx) => {
+            if (!/[a-zA-Z]/.test(ch)) return ch;
+            if (idx === 0) return ch;
+            if (idx === word.length - 1) return ch;
+            if (level >= 2 && idx % 2 === 0) return ch;
+            return "_";
+          })
+          .join(" ");
+      })
+      .join("   ");
+  }
+
+  // Generate 4-option MC questions dynamically from Part I U3 Meanings (for Step 1 recognition practice!)
+  function buildU3MeaningMcQuestions() {
+    const part1 = (window.QUIZ_DATA.questions["u3-meanings"] || []).filter((q) => q.part === "meanings");
+    const allWords = part1.map((q) => q.answer);
+    const keys = ["A", "B", "C", "D"];
+
+    return part1.map((q) => {
+      const distractors = shuffleArray(allWords.filter((w) => w !== q.answer)).slice(0, 3);
+      const choices = shuffleArray([q.answer, ...distractors]);
+      const options = choices.map((word, idx) => ({ key: keys[idx], text: word }));
+      const correctOpt = options.find((o) => o.text === q.answer);
+      return {
+        id: `${q.id}-mc`,
+        sourceId: q.id,
+        categoryId: "u3-meanings",
+        num: q.num,
+        type: "mc",
+        context: `Part I · ${q.pos || ""} ${q.meaningZh ? `(${q.meaningZh})` : ""}`,
+        prompt: q.before.replace(/\s*→\s*$/, ""),
+        options,
+        answer: correctOpt.key,
+        explanationZh: q.explanationZh,
+        explanationEn: q.explanationEn
+      };
+    });
+  }
+
+  // ================= U3 MEANINGS STUDY HUB =================
+  let u3AllFlipped = false;
+
+  function renderU3Hub() {
+    const part1 = (window.QUIZ_DATA.questions["u3-meanings"] || []).filter((q) => q.part === "meanings");
+    const grid = document.getElementById("u3FlashcardGrid");
+    grid.innerHTML = "";
+
+    part1.forEach((q) => {
+      const card = document.createElement("div");
+      card.className = `flashcard${u3AllFlipped ? " flipped" : ""}`;
+      const cleanDef = q.before.replace(/^Meaning:\s*/i, "").replace(/\s*→\s*$/, "");
+
+      card.innerHTML = `
+        <div>
+          <div class="flashcard-top">
+            <span class="q-num-badge">${q.num}</span>
+            <span class="flashcard-pos">${escapeHtml(q.pos || q.hint)}</span>
+          </div>
+          <div class="flashcard-meaning-en">${escapeHtml(cleanDef)}</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="flashcard-word-row">
+            <span class="flashcard-word">${escapeHtml(q.answer)}</span>
+            <button class="tts-btn flashcard-tts" type="button" title="Listen">🔊</button>
+          </div>
+          <div class="flashcard-zh">${escapeHtml(q.meaningZh || "")}</div>
+          <div class="flashcard-example">"${escapeHtml(q.example || "")}"</div>
+        </div>
+        <div class="flashcard-tap-hint">${escapeHtml(t("tapToFlip"))}</div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".flashcard-tts")) {
+          e.stopPropagation();
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(q.answer);
+            utter.lang = "en-GB";
+            utter.rate = 0.9;
+            window.speechSynthesis.speak(utter);
+          }
+          return;
+        }
+        card.classList.toggle("flipped");
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
   // ================= QUIZ LOGIC =================
   function startQuiz(categoryId, questionList, customLabel = null, sourceCatIds = null, round = 1, toastMsg = null) {
     clearActiveSession();
@@ -674,6 +820,8 @@
       round,
       loopMode,
       answered: false,
+      hintLevel: 0,
+      requeueCounts: {},
       currentUserAnswer: null,
       currentIsCorrect: false,
       startedAt: Date.now(),
@@ -755,16 +903,39 @@
 
     document.getElementById("qNumBadge").textContent = `Q${q.num}`;
     document.getElementById("qTypeTag").textContent = q.type === "mc" ? t("typeMc") : t("typeFill");
+    document.getElementById("requeueBadge").style.display = q.isRequeued ? "inline-block" : "none";
     document.getElementById("ttsBtn").style.display = "speechSynthesis" in window ? "inline-flex" : "none";
 
     const promptEl = document.getElementById("questionPrompt");
+    const hintBanner = document.getElementById("hintBanner");
     const wordBankBar = document.getElementById("wordBankBar");
     const mcContainer = document.getElementById("mcOptionsContainer");
     const fillContainer = document.getElementById("fillContainer");
     const feedbackBox = document.getElementById("feedbackBox");
     const feedbackDiff = document.getElementById("feedbackDiff");
+    const hintBtn = document.getElementById("hintBtn");
+    const hintBtnText = document.getElementById("hintBtnText");
     const revealBtn = document.getElementById("revealAnswerBtn");
     const nextBtn = document.getElementById("nextQuestionBtn");
+
+    // Progressive Hint display for fill-in-the-blank
+    if (q.type === "fill" && !session.answered) {
+      hintBtn.style.display = "inline-flex";
+      hintBtn.disabled = session.hintLevel >= 2;
+      hintBtnText.textContent = session.hintLevel === 0 ? t("btnHint") : t("btnHintMore");
+    } else {
+      hintBtn.style.display = "none";
+    }
+
+    if (q.type === "fill" && session.hintLevel > 0 && !session.answered) {
+      const zhPart = q.meaningZh ? `<span>${escapeHtml(q.meaningZh)} · </span>` : "";
+      const mask = buildLetterMask(q.answer, session.hintLevel);
+      const charCount = q.answer.replace(/\s+/g, "").length;
+      hintBanner.innerHTML = `💡 ${zhPart}<span class="hint-mask">${escapeHtml(mask)}</span> <span style="font-size:0.8rem;color:var(--text-muted)">(${charCount})</span>`;
+      hintBanner.style.display = "block";
+    } else {
+      hintBanner.style.display = "none";
+    }
 
     // Strip "Word Box: ..." from context box if we render interactive word bank chips instead
     const wordBank = extractWordBank(q);
@@ -890,7 +1061,8 @@
         }
       }
 
-      document.getElementById("feedbackExplanationText").textContent = getExplanation(q);
+      document.getElementById("feedbackExplanationText").textContent =
+        getExplanation(q) + (session.lastRequeued ? ` (${t("requeueNotice")})` : "");
       revealBtn.style.display = "none";
       nextBtn.style.display = "inline-flex";
       const isLast = session.index === total - 1;
@@ -945,14 +1117,38 @@
     session.answered = true;
     session.currentUserAnswer = userAnswer;
     session.currentIsCorrect = isCorrect;
-    if (isCorrect) session.score += 1;
+    session.lastRequeued = false;
 
-    session.items.push({
-      questionId: q.id,
-      userAnswer,
-      correctAnswer: q.answer,
-      isCorrect
-    });
+    // Only count first attempt toward official score & history items (requeued reinforcements don't double-count)
+    if (!q.isRequeued) {
+      if (isCorrect) session.score += 1;
+      let storedUserAns = userAnswer;
+      if (q.sourceId && q.type === "mc" && userAnswer !== "__revealed__") {
+        const chosenOpt = (q.options || []).find((o) => o.key === userAnswer);
+        if (chosenOpt) storedUserAns = chosenOpt.text;
+      }
+      session.items.push({
+        questionId: q.sourceId || q.id,
+        userAnswer: storedUserAns,
+        correctAnswer: q.sourceId ? getQuestionById(q.sourceId).answer : q.answer,
+        isCorrect
+      });
+    }
+
+    // Smart Spaced Re-queue for U3 Meanings: if wrong, re-insert 2 questions later (up to 2 times)
+    if (!isCorrect && (q.categoryId === "u3-meanings" || session.categoryId === "u3-meanings")) {
+      const key = q.id;
+      session.requeueCounts = session.requeueCounts || {};
+      const count = session.requeueCounts[key] || 0;
+      if (count < 2) {
+        session.requeueCounts[key] = count + 1;
+        const insertAt = Math.min(session.index + 3, session.questions.length);
+        const clone = prepareSessionQuestions([{ ...q, isRequeued: true }], document.getElementById("shuffleToggle").checked)[0];
+        clone.isRequeued = true;
+        session.questions.splice(insertAt, 0, clone);
+        session.lastRequeued = true;
+      }
+    }
 
     saveActiveSession();
     renderQuizQuestion();
@@ -964,6 +1160,8 @@
     if (session.index < session.questions.length - 1) {
       session.index += 1;
       session.answered = false;
+      session.hintLevel = 0;
+      session.lastRequeued = false;
       session.currentUserAnswer = null;
       session.currentIsCorrect = false;
       saveActiveSession();
@@ -982,7 +1180,7 @@
       customLabel: session.customLabel || null,
       timestamp: new Date().toISOString(),
       score: session.score,
-      total: session.questions.length,
+      total: session.items.length || session.questions.length,
       durationSec,
       items: session.items
     };
@@ -1360,8 +1558,51 @@
   });
 
   document.getElementById("fillSubmitBtn").addEventListener("click", submitFillAnswer);
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    if (!session || session.answered) return;
+    session.hintLevel = Math.min(2, (session.hintLevel || 0) + 1);
+    renderQuizQuestion();
+  });
   document.getElementById("revealAnswerBtn").addEventListener("click", revealAnswer);
   document.getElementById("nextQuestionBtn").addEventListener("click", nextQuestion);
+
+  // U3 Meanings Study Hub event listeners
+  document.getElementById("u3HubBackBtn").addEventListener("click", () => {
+    showView("home");
+    renderHome();
+  });
+
+  document.getElementById("u3FlipAllBtn").addEventListener("click", () => {
+    u3AllFlipped = !u3AllFlipped;
+    renderU3Hub();
+  });
+
+  document.getElementById("u3ModeMcBtn").addEventListener("click", () => {
+    const mcQs = buildU3MeaningMcQuestions();
+    startQuiz("u3-meanings", mcQs, t("u3McLabel"));
+  });
+
+  document.getElementById("u3ModeSpellBtn").addEventListener("click", () => {
+    const spellQs = (window.QUIZ_DATA.questions["u3-meanings"] || [])
+      .filter((q) => q.part === "meanings")
+      .map((q) => ({ ...q, categoryId: "u3-meanings" }));
+    startQuiz("u3-meanings", spellQs, t("u3SpellLabel"));
+  });
+
+  document.getElementById("u3ModeGapBtn").addEventListener("click", () => {
+    const gapQs = (window.QUIZ_DATA.questions["u3-meanings"] || [])
+      .filter((q) => q.part !== "meanings")
+      .map((q) => ({ ...q, categoryId: "u3-meanings" }));
+    startQuiz("u3-meanings", gapQs, t("u3GapLabel"));
+  });
+
+  document.getElementById("u3ModeAllBtn").addEventListener("click", () => {
+    const allQs = (window.QUIZ_DATA.questions["u3-meanings"] || []).map((q) => ({
+      ...q,
+      categoryId: "u3-meanings"
+    }));
+    startQuiz("u3-meanings", allQs);
+  });
 
   // Unified Keyboard Handler (prevents double-trigger on focused buttons & supports shuffled MC keys)
   document.addEventListener("keydown", (e) => {

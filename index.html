@@ -160,6 +160,7 @@
           <div class="question-header-left">
             <span class="q-num-badge" id="qNumBadge">Q1</span>
             <span class="q-type-tag" id="qTypeTag">Multiple Choice</span>
+            <span class="requeue-badge" id="requeueBadge" style="display: none;" data-i18n="requeueBadge">🔁 錯題強化</span>
           </div>
           <button class="tts-btn" id="ttsBtn" type="button" title="Listen">
             <span>🔊</span>
@@ -168,6 +169,9 @@
         </div>
 
         <div class="question-prompt" id="questionPrompt"></div>
+
+        <!-- Progressive Hint Box (shown when Hint button is clicked) -->
+        <div class="hint-banner" id="hintBanner" style="display: none;"></div>
 
         <!-- Clickable Word Bank Chips (for U3 Vocab gap-filling) -->
         <div class="word-bank-bar" id="wordBankBar" style="display: none;"></div>
@@ -206,6 +210,10 @@
         </div>
 
         <div class="question-footer">
+          <button class="btn btn-secondary" id="hintBtn" type="button" style="display: none;">
+            <span>💡</span>
+            <span id="hintBtnText" data-i18n="btnHint">提示</span>
+          </button>
           <button class="btn btn-secondary" id="revealAnswerBtn" type="button">
             <span>👀</span>
             <span data-i18n="btnRevealAnswer">看答案</span>
@@ -247,6 +255,59 @@
       </div>
 
       <div id="resultReviewList" class="review-list"></div>
+    </section>
+
+    <!-- ================= U3 MEANINGS STUDY HUB VIEW ================= -->
+    <section id="view-u3-hub" class="view">
+      <div class="history-header">
+        <div class="history-header-left">
+          <button class="btn btn-ghost" id="u3HubBackBtn" type="button">
+            ← <span data-i18n="btnBackHome">返回分類</span>
+          </button>
+          <div>
+            <h1 class="section-title" data-i18n="u3HubTitle">26-27_S3_U3_Meanings 記憶強化區</h1>
+            <p class="section-desc" data-i18n="u3HubDesc">先翻卡記熟 → 選擇配對 → 漸進提示拼寫（錯題會於 2 題後自動重考）→ 語境填充</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Practice Modes Grid -->
+      <div class="u3-modes-grid">
+        <button class="u3-mode-card" id="u3ModeMcBtn" type="button">
+          <div class="u3-mode-step">STEP 1</div>
+          <div class="u3-mode-title" data-i18n="u3ModeMcTitle">🎯 釋義選擇配對（8 題）</div>
+          <div class="u3-mode-desc" data-i18n="u3ModeMcDesc">看英文釋義從 4 個單字選出正解，快速建立印象</div>
+        </button>
+
+        <button class="u3-mode-card" id="u3ModeSpellBtn" type="button">
+          <div class="u3-mode-step">STEP 2</div>
+          <div class="u3-mode-title" data-i18n="u3ModeSpellTitle">✍️ 核心釋義默寫（8 題）</div>
+          <div class="u3-mode-desc" data-i18n="u3ModeSpellDesc">支援兩段式字母提示 ＋ 錯題 2 題後自動重考</div>
+        </button>
+
+        <button class="u3-mode-card" id="u3ModeGapBtn" type="button">
+          <div class="u3-mode-step">STEP 3</div>
+          <div class="u3-mode-title" data-i18n="u3ModeGapTitle">📝 課文語境填充（26 題）</div>
+          <div class="u3-mode-desc" data-i18n="u3ModeGapDesc">活動冊 Part II–IV，附字庫點擊填入與詳解</div>
+        </button>
+
+        <button class="u3-mode-card u3-mode-all" id="u3ModeAllBtn" type="button">
+          <div class="u3-mode-step">ALL</div>
+          <div class="u3-mode-title" data-i18n="u3ModeAllTitle">🚀 全部 U3 綜合刷題（34 題）</div>
+          <div class="u3-mode-desc" data-i18n="u3ModeAllDesc">Part I–IV 一次過練習，錯題自動即時重考</div>
+        </button>
+      </div>
+
+      <!-- Interactive Flashcards for Part I (8 Core Meanings) -->
+      <div class="review-toolbar" style="margin-top: 24px;">
+        <div>
+          <h2 class="section-title-sm" data-i18n="u3FlashcardsTitle">🃏 Part I 核心釋義速記卡（點擊翻面）</h2>
+          <p class="section-desc" data-i18n="u3FlashcardsSub">正面看釋義想單字，點卡片翻開看拼法、中文意思與例句</p>
+        </div>
+        <button class="btn btn-secondary" id="u3FlipAllBtn" type="button" data-i18n="btnFlipAll">全部翻開 / 蓋上</button>
+      </div>
+
+      <div id="u3FlashcardGrid" class="flashcard-grid"></div>
     </section>
 
     <!-- ================= WRONG BANK VIEW ================= -->
