@@ -1,12 +1,19 @@
 (() => {
   const STORAGE_KEY_HISTORY = "s3_ge_test1_quiz_history_v1";
   const STORAGE_KEY_LANG = "s3_ge_test1_quiz_lang_v1";
+  const STORAGE_KEY_THEME = "s3_ge_test1_quiz_theme_v1";
+  const STORAGE_KEY_ACTIVE = "s3_ge_test1_quiz_active_session_v1";
 
   const I18N = {
     zh: {
       appTitle: "S3 GE Test 1 刷題練習",
       appSub: "Self-test 分類溫習系統",
+      navWrongBank: "錯題本",
       navHistory: "作答紀錄",
+      btnResume: "繼續練習",
+      btnDiscard: "放棄",
+      resumeTitle: (name) => `有未完成的練習：${name}`,
+      resumeSub: (done, total, score) => `已完成 ${done} / ${total} 題（目前已對 ${score} 題）`,
       statTotalAttempts: "總練習次數",
       statAvgScore: "平均正確率",
       statWrongCount: "累積錯題數",
@@ -22,6 +29,7 @@
       multiSelectStatus: (cats, qs) => `已選 ${cats} 個分類（共 ${qs} 題）`,
       allModeTitle: "全部做曬（所有分類）",
       customModePrefix: "自選合併：",
+      customFilterChip: "自選合併",
       shuffleLabel: "隨機出題",
       extraHeading: "工作紙其他題目",
       extraDesc: "收錄時態工作紙（Text 1–3）與問路對話（Q1–10），方便一併溫習",
@@ -35,15 +43,22 @@
       startLabel: "開始 →",
       comingSoon: "未上傳題目",
       btnBackHome: "返回分類",
+      btnSaveExit: "暫停返回",
       btnBackHistory: "返回紀錄列表",
+      btnListen: "朗讀",
+      wordBankTapHint: "點擊字庫單字可直接填入（需要時請自行調整詞性或時態）：",
       typeMc: "選擇題",
       typeFill: "填充題",
       fillPlaceholder: "輸入答案，例如 to buy / not playing",
       btnCheckAnswer: "提交答案",
-      fillTip: "輸入答案後按 Enter 提交（不區分大小寫）",
+      btnRevealAnswer: "看答案",
+      revealedLabel: "（已查看答案）",
+      fillTip: "輸入答案後按 Enter 提交（不區分大小寫；不懂可按「看答案」）",
       feedbackCorrect: "✓ 答對了！",
       feedbackWrong: "✗ 答錯了",
       correctAnswerIs: "正確答案：",
+      diffHintQuestionMark: "⚠️ 提示：間接問句屬於直述句，句尾要用句號「.」，不可用問號「?」！",
+      diffCompareLabel: "差異比對：",
       explanationLabel: "題目詳解",
       btnNext: "下一題",
       btnFinish: "查看結果",
@@ -58,6 +73,10 @@
       statusCorrect: "答對",
       statusWrong: "答錯",
       noWrongCongrats: "太棒了！這一輪沒有錯題 🎉",
+      wrongBankHeading: "錯題本",
+      wrongBankDesc: "自動收集最近一次答錯的題目；重做並答對後會自動移出錯題本。",
+      btnPracticeAllWrongNow: "馬上重做所有錯題",
+      wrongBankEmpty: "目前沒有待複習的錯題，做得好！🎉",
       historyHeading: "作答紀錄",
       btnClearHistory: "清除全部紀錄",
       confirmClearHistory: "確定要清除所有作答紀錄與統計次數嗎？此動作無法復原。",
@@ -76,7 +95,12 @@
     en: {
       appTitle: "S3 GE Test 1 Quiz",
       appSub: "Self-test Categorized Practice",
+      navWrongBank: "Wrong Bank",
       navHistory: "History",
+      btnResume: "Resume",
+      btnDiscard: "Discard",
+      resumeTitle: (name) => `Unfinished session: ${name}`,
+      resumeSub: (done, total, score) => `Progress: ${done} / ${total} answered (${score} correct so far)`,
       statTotalAttempts: "Total Attempts",
       statAvgScore: "Avg. Accuracy",
       statWrongCount: "Wrong Bank",
@@ -92,6 +116,7 @@
       multiSelectStatus: (cats, qs) => `${cats} ${cats === 1 ? "category" : "categories"} selected (${qs} Qs)`,
       allModeTitle: "All Categories",
       customModePrefix: "Combined: ",
+      customFilterChip: "Combined",
       shuffleLabel: "Shuffle",
       extraHeading: "Other Worksheet Questions",
       extraDesc: "Includes Tenses Worksheet (Text 1–3) & Asking for Directions (Q1–10).",
@@ -105,15 +130,22 @@
       startLabel: "Start →",
       comingSoon: "Empty",
       btnBackHome: "Categories",
+      btnSaveExit: "Save & Exit",
       btnBackHistory: "Back to History",
+      btnListen: "Listen",
+      wordBankTapHint: "Tap a word from the box to fill it in (change form/tense if needed):",
       typeMc: "Multiple Choice",
       typeFill: "Fill in the Blank",
       fillPlaceholder: "Type your answer, e.g. to buy / not playing",
       btnCheckAnswer: "Check Answer",
-      fillTip: "Press Enter to submit (case-insensitive)",
+      btnRevealAnswer: "Show Answer",
+      revealedLabel: "(Revealed)",
+      fillTip: "Press Enter to submit (case-insensitive, or click 'Show Answer')",
       feedbackCorrect: "✓ Correct!",
       feedbackWrong: "✗ Incorrect",
       correctAnswerIs: "Correct answer: ",
+      diffHintQuestionMark: "⚠️ Tip: Reported questions are statements and must end with a period '.', not a question mark '?'!",
+      diffCompareLabel: "Word diff: ",
       explanationLabel: "Explanation",
       btnNext: "Next",
       btnFinish: "See Results",
@@ -128,6 +160,10 @@
       statusCorrect: "Correct",
       statusWrong: "Wrong",
       noWrongCongrats: "Awesome! Zero mistakes in this session 🎉",
+      wrongBankHeading: "Wrong Question Bank",
+      wrongBankDesc: "Automatically collects questions you missed on your latest attempt. Get them right to clear them.",
+      btnPracticeAllWrongNow: "Practice All Wrong Now",
+      wrongBankEmpty: "No unresolved wrong questions! Great job 🎉",
       historyHeading: "Attempt History",
       btnClearHistory: "Clear All History",
       confirmClearHistory: "Are you sure you want to delete all attempt records and counts? This cannot be undone.",
@@ -147,6 +183,7 @@
 
   // App State
   let lang = localStorage.getItem(STORAGE_KEY_LANG) || "zh";
+  let theme = localStorage.getItem(STORAGE_KEY_THEME) || "light";
   let history = loadHistory();
   let currentView = "home";
   let historyCategoryFilter = "all";
@@ -155,14 +192,18 @@
   let recordFilter = "all";
   let multiSelectMode = false;
   let selectedCatIds = new Set();
-
-  // Active Quiz Session
   let session = null;
 
   // Helpers
   function t(key, ...args) {
     const val = I18N[lang][key];
     return typeof val === "function" ? val(...args) : val;
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) btn.textContent = theme === "dark" ? "☀️" : "🌙";
   }
 
   function loadHistory() {
@@ -177,6 +218,49 @@
 
   function saveHistory() {
     localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+  }
+
+  function loadActiveSession() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_ACTIVE);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.questionIds) || parsed.questionIds.length === 0) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveActiveSession() {
+    if (!session || session.completedRecord) {
+      clearActiveSession();
+      return;
+    }
+    // Only save if at least 1 question answered or multi-question in progress
+    if (session.items.length === 0) {
+      clearActiveSession();
+      return;
+    }
+    const payload = {
+      categoryId: session.categoryId,
+      customLabel: session.customLabel || null,
+      sourceCatIds: session.sourceCatIds || null,
+      questionIds: session.questions.map((q) => q.id),
+      index: session.answered ? session.index + 1 : session.index,
+      score: session.score,
+      elapsedSec: Math.max(1, Math.round((Date.now() - session.startedAt) / 1000)),
+      items: session.items
+    };
+    if (payload.index >= payload.questionIds.length) {
+      clearActiveSession();
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(payload));
+  }
+
+  function clearActiveSession() {
+    localStorage.removeItem(STORAGE_KEY_ACTIVE);
   }
 
   function getCategoryById(id) {
@@ -218,7 +302,7 @@
   function getCatDisplayName(catId, customLabel) {
     if (catId === "__wrong__") return t("wrongPracticeTitle");
     if (catId === "__all__") return t("allModeTitle");
-    if (catId === "__custom__") return customLabel ? `${t("customModePrefix")}${customLabel}` : t("customModePrefix").replace(/[:：]\s*$/, "");
+    if (catId === "__custom__") return customLabel ? `${t("customModePrefix")}${customLabel}` : t("customFilterChip");
     const cat = getCategoryById(catId);
     if (!cat) return catId;
     return lang === "zh" ? `${cat.code} · ${cat.nameZh}` : cat.nameEn;
@@ -227,7 +311,7 @@
   function getCatShortName(catId, customLabel) {
     if (catId === "__wrong__") return t("wrongPracticeTitle");
     if (catId === "__all__") return t("allModeTitle");
-    if (catId === "__custom__") return customLabel ? `${t("customModePrefix")}${customLabel}` : t("btnMultiSelect");
+    if (catId === "__custom__") return customLabel ? `${t("customModePrefix")}${customLabel}` : t("customFilterChip");
     const cat = getCategoryById(catId);
     if (!cat) return catId;
     return cat.code;
@@ -259,6 +343,7 @@
 
   function formatOptionDisplay(q, key) {
     if (!key) return "—";
+    if (key === "__revealed__") return t("revealedLabel");
     if (q.type === "mc") {
       const opt = q.options.find((o) => o.key === key);
       return opt ? `${opt.key}. ${opt.text}` : key;
@@ -266,35 +351,89 @@
     return key;
   }
 
-  // Compute unique wrong questions currently unresolved (most recent attempt on each question was wrong)
+  // Extract word bank chips from context string like "Part II Word Box: a / b / c"
+  function extractWordBank(q) {
+    if (!q.context || q.type !== "fill") return null;
+    const match = q.context.match(/Word Box:\s*(.+)$/i);
+    if (!match) return null;
+    return match[1]
+      .split("/")
+      .map((w) => w.trim())
+      .filter(Boolean);
+  }
+
+  // Compute unique unresolved wrong questions (latest attempt was wrong)
   function getUnresolvedWrongQuestions() {
     const latestByQ = new Map();
-    // history is stored newest-first, so iterate oldest-first
     for (let i = history.length - 1; i >= 0; i--) {
       const rec = history[i];
       for (const item of rec.items) {
-        latestByQ.set(item.questionId, item.isCorrect);
+        latestByQ.set(item.questionId, {
+          isCorrect: item.isCorrect,
+          lastUserAnswer: item.userAnswer,
+          lastDate: rec.timestamp
+        });
       }
     }
     const wrongQs = [];
-    for (const [qId, isCorrect] of latestByQ.entries()) {
-      if (!isCorrect) {
+    for (const [qId, info] of latestByQ.entries()) {
+      if (!info.isCorrect) {
         const q = getQuestionById(qId);
-        if (q) wrongQs.push(q);
+        if (q) wrongQs.push({ ...q, lastUserAnswer: info.lastUserAnswer });
       }
     }
     return wrongQs;
   }
 
+  // Speak English text via Web Speech API
+  function speakQuestion(q) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+
+    let text = "";
+    if (q.type === "mc") {
+      text = q.prompt.replace(/_{2,}/g, " blank ");
+    } else {
+      text = `${q.before} ${session && session.answered ? q.answer : "blank"} ${q.after}`.replace(/→/g, "");
+    }
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-GB";
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Build simple word-level diff HTML for fill-in-the-blank mistakes
+  function buildWordDiffHtml(userAns, correctAns) {
+    if (!userAns || userAns === "__revealed__") return "";
+    const uWords = userAns.trim().split(/\s+/);
+    const cWords = correctAns.trim().split(/\s+/);
+    if (cWords.length <= 2) return "";
+
+    const parts = [];
+    const maxLen = Math.max(uWords.length, cWords.length);
+    for (let i = 0; i < maxLen; i++) {
+      const uw = uWords[i] || "";
+      const cw = cWords[i] || "";
+      if (normalizeText(uw) === normalizeText(cw)) {
+        parts.push(escapeHtml(cw));
+      } else {
+        if (uw) parts.push(`<span class="diff-bad">${escapeHtml(uw)}</span>`);
+        if (cw) parts.push(`<span class="diff-good">${escapeHtml(cw)}</span>`);
+      }
+    }
+    return parts.join(" ");
+  }
+
   // View Switching
   function showView(viewName) {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     currentView = viewName;
     document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
     document.getElementById(`view-${viewName}`).classList.add("active");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  // Apply Static Translations
+  // Static Translations
   function applyStaticI18n() {
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -312,21 +451,43 @@
 
   function reRenderCurrentView() {
     applyStaticI18n();
-    updateTopbarBadge();
+    updateTopbarBadges();
     if (currentView === "home") renderHome();
     else if (currentView === "quiz") renderQuizQuestion();
     else if (currentView === "result") renderResult();
+    else if (currentView === "wrong-bank") renderWrongBank();
     else if (currentView === "history") renderHistory();
     else if (currentView === "record-detail") renderRecordDetail();
   }
 
-  function updateTopbarBadge() {
+  function updateTopbarBadges() {
     document.getElementById("historyCountBadge").textContent = history.length;
+    const wrongCount = getUnresolvedWrongQuestions().length;
+    document.getElementById("wrongBankCountBadge").textContent = wrongCount;
   }
 
   // ================= HOME RENDERING =================
   function renderHome() {
-    updateTopbarBadge();
+    updateTopbarBadges();
+
+    // Resume banner check
+    const saved = loadActiveSession();
+    const resumeBanner = document.getElementById("resumeBanner");
+    if (saved) {
+      resumeBanner.style.display = "flex";
+      document.getElementById("resumeTitle").textContent = t(
+        "resumeTitle",
+        getCatShortName(saved.categoryId, saved.customLabel)
+      );
+      document.getElementById("resumeSub").textContent = t(
+        "resumeSub",
+        saved.items.length,
+        saved.questionIds.length,
+        saved.score
+      );
+    } else {
+      resumeBanner.style.display = "none";
+    }
 
     // Stats
     const totalAttempts = history.length;
@@ -343,8 +504,7 @@
 
     const wrongQs = getUnresolvedWrongQuestions();
     document.getElementById("statWrongCount").textContent = wrongQs.length;
-    const practiceWrongBtn = document.getElementById("practiceAllWrongBtn");
-    practiceWrongBtn.disabled = wrongQs.length === 0;
+    document.getElementById("practiceAllWrongBtn").disabled = wrongQs.length === 0;
 
     // Practice All button count
     const allActiveCats = getAllActiveCategories();
@@ -405,6 +565,12 @@
           ? t("tagBonus")
           : t("tagEmpty");
 
+      const barClass = best === null ? "" : best >= 80 ? "" : best >= 60 ? "mid" : "low";
+      const masteryBarHtml =
+        best !== null
+          ? `<div class="cat-mastery-track"><div class="cat-mastery-fill ${barClass}" style="width:${best}%"></div></div>`
+          : "";
+
       card.innerHTML = `
         <div>
           <div class="cat-top">
@@ -421,6 +587,7 @@
           <div class="cat-code">${cat.code}</div>
           <div class="cat-subtitle">${lang === "zh" ? cat.nameZh : cat.nameEn}</div>
           <div class="cat-desc">${lang === "zh" ? cat.descZh : cat.descEn}</div>
+          ${masteryBarHtml}
         </div>
         <div class="cat-footer">
           <div class="cat-metrics">
@@ -461,6 +628,7 @@
 
   // ================= QUIZ LOGIC =================
   function startQuiz(categoryId, questionList, customLabel = null, sourceCatIds = null) {
+    clearActiveSession();
     const shuffle = document.getElementById("shuffleToggle").checked;
     const questions = shuffle ? shuffleArray(questionList) : [...questionList];
 
@@ -476,6 +644,34 @@
       currentIsCorrect: false,
       startedAt: Date.now(),
       items: []
+    };
+
+    showView("quiz");
+    renderQuizQuestion();
+  }
+
+  function resumeSavedSession() {
+    const saved = loadActiveSession();
+    if (!saved) return;
+    const questions = saved.questionIds.map((id) => getQuestionById(id)).filter(Boolean);
+    if (questions.length === 0 || saved.index >= questions.length) {
+      clearActiveSession();
+      renderHome();
+      return;
+    }
+
+    session = {
+      categoryId: saved.categoryId,
+      customLabel: saved.customLabel,
+      sourceCatIds: saved.sourceCatIds,
+      questions,
+      index: saved.index,
+      score: saved.score,
+      answered: false,
+      currentUserAnswer: null,
+      currentIsCorrect: false,
+      startedAt: Date.now() - (saved.elapsedSec || 0) * 1000,
+      items: saved.items || []
     };
 
     showView("quiz");
@@ -503,20 +699,27 @@
 
     document.getElementById("qNumBadge").textContent = `Q${q.num}`;
     document.getElementById("qTypeTag").textContent = q.type === "mc" ? t("typeMc") : t("typeFill");
+    document.getElementById("ttsBtn").style.display = "speechSynthesis" in window ? "inline-flex" : "none";
 
     const promptEl = document.getElementById("questionPrompt");
+    const wordBankBar = document.getElementById("wordBankBar");
     const mcContainer = document.getElementById("mcOptionsContainer");
     const fillContainer = document.getElementById("fillContainer");
     const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackDiff = document.getElementById("feedbackDiff");
     const nextBtn = document.getElementById("nextQuestionBtn");
 
-    let contextHtml = "";
-    if (q.context) {
-      contextHtml = `<div class="q-context-box">${escapeHtml(q.context)}</div>`;
+    // Strip "Word Box: ..." from context box if we render interactive word bank chips instead
+    const wordBank = extractWordBank(q);
+    let contextText = q.context || "";
+    if (wordBank) {
+      contextText = contextText.replace(/\s*Word Box:.*$/i, "").trim();
     }
+    const contextHtml = contextText ? `<div class="q-context-box">${escapeHtml(contextText)}</div>` : "";
 
     if (q.type === "mc") {
       promptEl.innerHTML = `${contextHtml}<div>${escapeHtml(q.prompt)}</div>`;
+      wordBankBar.style.display = "none";
       mcContainer.style.display = "grid";
       fillContainer.style.display = "none";
       mcContainer.innerHTML = "";
@@ -536,28 +739,55 @@
 
         btn.innerHTML = `
           <span class="option-key">${opt.key}</span>
-          <span>${opt.text}</span>
+          <span>${escapeHtml(opt.text)}</span>
         `;
         btn.addEventListener("click", () => submitMcAnswer(opt.key));
         mcContainer.appendChild(btn);
       });
     } else {
       const displayBlank = session.answered
-        ? session.currentUserAnswer || "___"
+        ? session.currentUserAnswer === "__revealed__"
+          ? q.answer
+          : session.currentUserAnswer || "___"
         : "________";
       promptEl.innerHTML = `${contextHtml}<div>${escapeHtml(q.before)}<span class="inline-blank">${escapeHtml(displayBlank)}</span> <span class="inline-hint">(${escapeHtml(q.hint)})</span>${escapeHtml(q.after)}</div>`;
+
+      // Word bank clickable chips
+      if (wordBank && wordBank.length > 0) {
+        wordBankBar.style.display = "flex";
+        wordBankBar.innerHTML = `<div class="word-bank-label">${escapeHtml(t("wordBankTapHint"))}</div>`;
+        wordBank.forEach((word) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "word-chip";
+          chip.textContent = word;
+          chip.disabled = session.answered;
+          chip.addEventListener("click", () => {
+            const input = document.getElementById("fillInput");
+            input.value = word;
+            input.focus();
+          });
+          wordBankBar.appendChild(chip);
+        });
+      } else {
+        wordBankBar.style.display = "none";
+      }
+
       mcContainer.style.display = "none";
       fillContainer.style.display = "block";
 
       const fillInput = document.getElementById("fillInput");
       const fillSubmitBtn = document.getElementById("fillSubmitBtn");
+      const fillRevealBtn = document.getElementById("fillRevealBtn");
       fillInput.placeholder = t("fillPlaceholder");
       fillInput.disabled = session.answered;
       fillSubmitBtn.disabled = session.answered;
+      fillRevealBtn.disabled = session.answered;
       fillInput.classList.remove("correct", "wrong");
 
       if (session.answered) {
-        fillInput.value = session.currentUserAnswer || "";
+        fillInput.value =
+          session.currentUserAnswer === "__revealed__" ? "" : session.currentUserAnswer || "";
         fillInput.classList.add(session.currentIsCorrect ? "correct" : "wrong");
       } else {
         fillInput.value = "";
@@ -575,17 +805,38 @@
       const correctLine = document.getElementById("feedbackCorrectLine");
       if (session.currentIsCorrect) {
         correctLine.style.display = "none";
+        feedbackDiff.style.display = "none";
       } else {
         correctLine.style.display = "block";
         correctLine.textContent = `${t("correctAnswerIs")}${formatOptionDisplay(q, q.answer)}`;
+
+        // Show smart diff & reported-question '?' warning if applicable
+        const diffNotes = [];
+        if (q.categoryId === "reported-question" && /\?\s*$/.test(session.currentUserAnswer || "")) {
+          diffNotes.push(`<div>${escapeHtml(t("diffHintQuestionMark"))}</div>`);
+        }
+        if (q.type === "fill") {
+          const diffHtml = buildWordDiffHtml(session.currentUserAnswer, q.answer);
+          if (diffHtml) {
+            diffNotes.push(`<div><strong>${escapeHtml(t("diffCompareLabel"))}</strong>${diffHtml}</div>`);
+          }
+        }
+        if (diffNotes.length > 0) {
+          feedbackDiff.style.display = "block";
+          feedbackDiff.innerHTML = diffNotes.join("");
+        } else {
+          feedbackDiff.style.display = "none";
+        }
       }
 
       document.getElementById("feedbackExplanationText").textContent = getExplanation(q);
       nextBtn.style.display = "inline-flex";
       document.getElementById("nextQuestionBtnText").textContent =
         session.index === total - 1 ? t("btnFinish") : t("btnNext");
+      setTimeout(() => nextBtn.focus(), 30);
     } else {
       feedbackBox.style.display = "none";
+      feedbackDiff.style.display = "none";
       nextBtn.style.display = "none";
     }
   }
@@ -606,10 +857,21 @@
       input.focus();
       return;
     }
+    // Note: for reported questions, ending with '?' is grammatically wrong!
+    if (q.categoryId === "reported-question" && /\?\s*$/.test(raw)) {
+      recordAnswer(q, raw, false);
+      return;
+    }
     const normalized = normalizeText(raw);
     const accepted = (q.accepted || [q.answer]).map(normalizeText);
     const isCorrect = accepted.includes(normalized);
     recordAnswer(q, raw, isCorrect);
+  }
+
+  function revealFillAnswer() {
+    if (!session || session.answered) return;
+    const q = session.questions[session.index];
+    recordAnswer(q, "__revealed__", false);
   }
 
   function recordAnswer(q, userAnswer, isCorrect) {
@@ -625,6 +887,7 @@
       isCorrect
     });
 
+    saveActiveSession();
     renderQuizQuestion();
   }
 
@@ -635,6 +898,7 @@
       session.answered = false;
       session.currentUserAnswer = null;
       session.currentIsCorrect = false;
+      saveActiveSession();
       renderQuizQuestion();
     } else {
       finishSession();
@@ -642,6 +906,7 @@
   }
 
   function finishSession() {
+    clearActiveSession();
     const durationSec = Math.max(1, Math.round((Date.now() - session.startedAt) / 1000));
     const record = {
       id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -658,7 +923,7 @@
     saveHistory();
     session.completedRecord = record;
     resultFilter = "all";
-    updateTopbarBadge();
+    updateTopbarBadges();
     showView("result");
     renderResult();
   }
@@ -715,7 +980,10 @@
 
       el.innerHTML = `
         <div class="review-item-top">
-          <span class="q-num-badge">Q${q.num}</span>
+          <div class="review-item-badges">
+            <span class="q-num-badge">Q${q.num}</span>
+            <span class="tag tag-empty">${escapeHtml(getCatShortName(q.categoryId))}</span>
+          </div>
           <span class="review-status ${item.isCorrect ? "correct" : "wrong"}">
             ${item.isCorrect ? t("statusCorrect") : t("statusWrong")}
           </span>
@@ -744,11 +1012,38 @@
     });
   }
 
+  // ================= WRONG BANK VIEW =================
+  function renderWrongBank() {
+    updateTopbarBadges();
+    const wrongQs = getUnresolvedWrongQuestions();
+    const listEl = document.getElementById("wrongBankList");
+    const practiceBtn = document.getElementById("wrongBankPracticeBtn");
+    practiceBtn.disabled = wrongQs.length === 0;
+    listEl.innerHTML = "";
+
+    if (wrongQs.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🎉</div>
+          <p>${t("wrongBankEmpty")}</p>
+        </div>
+      `;
+      return;
+    }
+
+    const fakeItems = wrongQs.map((q) => ({
+      questionId: q.id,
+      userAnswer: q.lastUserAnswer,
+      correctAnswer: q.answer,
+      isCorrect: false
+    }));
+    renderReviewList("wrongBankList", fakeItems, "all");
+  }
+
   // ================= HISTORY VIEW =================
   function renderHistory() {
-    updateTopbarBadge();
+    updateTopbarBadges();
 
-    // Filter chips
     const filterBar = document.getElementById("historyFilterBar");
     filterBar.innerHTML = "";
 
@@ -860,6 +1155,12 @@
   }
 
   // ================= EVENT LISTENERS =================
+  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    localStorage.setItem(STORAGE_KEY_THEME, theme);
+    applyTheme();
+  });
+
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       lang = btn.dataset.lang;
@@ -869,21 +1170,51 @@
   });
 
   document.getElementById("brandBtn").addEventListener("click", () => {
+    if (currentView === "quiz" && session && !session.completedRecord) {
+      saveActiveSession();
+    }
     showView("home");
     renderHome();
   });
 
+  document.getElementById("wrongBankNavBtn").addEventListener("click", () => {
+    if (currentView === "quiz" && session && !session.completedRecord) saveActiveSession();
+    showView("wrong-bank");
+    renderWrongBank();
+  });
+
+  document.getElementById("statWrongCard").addEventListener("click", () => {
+    showView("wrong-bank");
+    renderWrongBank();
+  });
+
+  document.getElementById("wrongBankBackBtn").addEventListener("click", () => {
+    showView("home");
+    renderHome();
+  });
+
+  document.getElementById("wrongBankPracticeBtn").addEventListener("click", () => {
+    const wrongQs = getUnresolvedWrongQuestions();
+    if (wrongQs.length > 0) startQuiz("__wrong__", wrongQs);
+  });
+
   document.getElementById("historyNavBtn").addEventListener("click", () => {
+    if (currentView === "quiz" && session && !session.completedRecord) saveActiveSession();
     historyCategoryFilter = "all";
     showView("history");
     renderHistory();
   });
 
+  document.getElementById("resumeSessionBtn").addEventListener("click", resumeSavedSession);
+
+  document.getElementById("discardSessionBtn").addEventListener("click", () => {
+    clearActiveSession();
+    renderHome();
+  });
+
   document.getElementById("practiceAllWrongBtn").addEventListener("click", () => {
     const wrongQs = getUnresolvedWrongQuestions();
-    if (wrongQs.length > 0) {
-      startQuiz("__wrong__", wrongQs);
-    }
+    if (wrongQs.length > 0) startQuiz("__wrong__", wrongQs);
   });
 
   document.getElementById("practiceAllBtn").addEventListener("click", () => {
@@ -933,39 +1264,41 @@
   });
 
   document.getElementById("quizBackBtn").addEventListener("click", () => {
+    if (session && !session.completedRecord) saveActiveSession();
     showView("home");
     renderHome();
   });
 
-  document.getElementById("fillSubmitBtn").addEventListener("click", submitFillAnswer);
-
-  document.getElementById("fillInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      if (!session.answered) submitFillAnswer();
-      else nextQuestion();
-    }
+  document.getElementById("ttsBtn").addEventListener("click", () => {
+    if (session) speakQuestion(session.questions[session.index]);
   });
 
+  document.getElementById("fillSubmitBtn").addEventListener("click", submitFillAnswer);
+  document.getElementById("fillRevealBtn").addEventListener("click", revealFillAnswer);
   document.getElementById("nextQuestionBtn").addEventListener("click", nextQuestion);
 
-  // Keyboard shortcuts during quiz
+  // Unified Keyboard Handler (fixes double-Enter and disabled-input edge cases)
   document.addEventListener("keydown", (e) => {
     if (currentView !== "quiz" || !session) return;
     const q = session.questions[session.index];
 
-    if (q.type === "mc") {
-      if (!session.answered) {
-        const keyMap = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
-        const chosen = keyMap[e.key.toLowerCase()];
-        if (chosen) submitMcAnswer(chosen);
-      } else if (e.key === "Enter" || e.key === " ") {
+    if (e.key === "Enter") {
+      if (q.type === "fill" && !session.answered) {
+        e.preventDefault();
+        submitFillAnswer();
+      } else if (session.answered) {
         e.preventDefault();
         nextQuestion();
       }
-    } else if (session.answered && e.key === "Enter" && document.activeElement.id !== "fillInput") {
-      e.preventDefault();
-      nextQuestion();
+      return;
+    }
+
+    if (q.type === "mc" && !session.answered) {
+      const keyMap = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
+      const chosen = keyMap[e.key.toLowerCase()];
+      if (chosen && q.options.some((o) => o.key === chosen)) {
+        submitMcAnswer(chosen);
+      }
     }
   });
 
@@ -985,6 +1318,7 @@
     }
   });
 
+  // Retry only wrong questions under "__wrong__" so it doesn't distort category best scores
   document.getElementById("retrySessionWrongBtn").addEventListener("click", () => {
     if (!session || !session.completedRecord) return;
     const wrongQs = session.completedRecord.items
@@ -992,7 +1326,7 @@
       .map((i) => getQuestionById(i.questionId))
       .filter(Boolean);
     if (wrongQs.length > 0) {
-      startQuiz(session.categoryId, wrongQs);
+      startQuiz("__wrong__", wrongQs);
     }
   });
 
@@ -1024,6 +1358,7 @@
     if (confirm(t("confirmClearHistory"))) {
       history = [];
       saveHistory();
+      clearActiveSession();
       historyCategoryFilter = "all";
       renderHistory();
     }
@@ -1043,6 +1378,7 @@
   });
 
   // Init
+  applyTheme();
   applyStaticI18n();
   renderHome();
 })();

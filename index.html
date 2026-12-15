@@ -18,10 +18,20 @@
       </button>
 
       <div class="topbar-actions">
+        <button class="nav-btn" id="wrongBankNavBtn" type="button">
+          <span>📌</span>
+          <span data-i18n="navWrongBank">錯題本</span>
+          <span class="badge-pill danger" id="wrongBankCountBadge">0</span>
+        </button>
+
         <button class="nav-btn" id="historyNavBtn" type="button">
           <span>📋</span>
           <span data-i18n="navHistory">作答紀錄</span>
           <span class="badge-pill" id="historyCountBadge">0</span>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          🌙
         </button>
 
         <div class="lang-switch" role="group" aria-label="Language switcher">
@@ -35,6 +45,21 @@
   <main class="container">
     <!-- ================= HOME VIEW (Category Selection) ================= -->
     <section id="view-home" class="view active">
+      <!-- Resume Unfinished Session Banner -->
+      <div class="resume-banner" id="resumeBanner" style="display: none;">
+        <div class="resume-info">
+          <span class="resume-icon">⏯️</span>
+          <div>
+            <div class="resume-title" id="resumeTitle">有未完成的練習</div>
+            <div class="resume-sub" id="resumeSub">進度 5 / 20</div>
+          </div>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary" id="resumeSessionBtn" type="button" data-i18n="btnResume">繼續練習</button>
+          <button class="btn btn-ghost" id="discardSessionBtn" type="button" data-i18n="btnDiscard">放棄</button>
+        </div>
+      </div>
+
       <div class="stats-strip">
         <div class="stat-card">
           <div class="stat-label" data-i18n="statTotalAttempts">總練習次數</div>
@@ -44,10 +69,10 @@
           <div class="stat-label" data-i18n="statAvgScore">平均正確率</div>
           <div class="stat-value" id="statAvgScore">--</div>
         </div>
-        <div class="stat-card">
+        <button class="stat-card stat-card-clickable" id="statWrongCard" type="button">
           <div class="stat-label" data-i18n="statWrongCount">累積錯題數</div>
           <div class="stat-value accent-danger" id="statWrongCount">0</div>
-        </div>
+        </button>
         <div class="stat-card stat-action-card">
           <button class="btn btn-danger-soft" id="practiceAllWrongBtn" type="button" disabled>
             <span>🔁</span>
@@ -79,7 +104,7 @@
         </div>
       </div>
 
-      <!-- Multi-Select Action Bar (shown only in multi-select mode) -->
+      <!-- Multi-Select Action Bar -->
       <div class="multi-select-bar" id="multiSelectBar" style="display: none;">
         <div class="multi-select-info">
           <span class="multi-select-title" id="multiSelectStatus">已選 0 個分類（共 0 題）</span>
@@ -98,7 +123,7 @@
       <div class="section-header section-header-sub">
         <div>
           <h2 class="section-title-sm" data-i18n="extraHeading">工作紙其他題目</h2>
-          <p class="section-desc" data-i18n="extraDesc">已收錄工作紙其餘部分，方便一併溫習</p>
+          <p class="section-desc" data-i18n="extraDesc">收錄時態工作紙（Text 1–3）與問路對話（Q1–10），方便一併溫習</p>
         </div>
       </div>
 
@@ -109,7 +134,7 @@
     <section id="view-quiz" class="view">
       <div class="quiz-topbar">
         <button class="btn btn-ghost" id="quizBackBtn" type="button">
-          ← <span data-i18n="btnBackHome">返回分類</span>
+          ← <span data-i18n="btnSaveExit">暫停返回</span>
         </button>
         <div class="quiz-meta">
           <span class="quiz-cat-badge" id="quizCatBadge">Category</span>
@@ -124,11 +149,20 @@
 
       <article class="card question-card">
         <div class="question-header">
-          <span class="q-num-badge" id="qNumBadge">Q1</span>
-          <span class="q-type-tag" id="qTypeTag">Multiple Choice</span>
+          <div class="question-header-left">
+            <span class="q-num-badge" id="qNumBadge">Q1</span>
+            <span class="q-type-tag" id="qTypeTag">Multiple Choice</span>
+          </div>
+          <button class="tts-btn" id="ttsBtn" type="button" title="Listen">
+            <span>🔊</span>
+            <span data-i18n="btnListen">朗讀</span>
+          </button>
         </div>
 
         <div class="question-prompt" id="questionPrompt"></div>
+
+        <!-- Clickable Word Bank Chips (for U3 Vocab gap-filling) -->
+        <div class="word-bank-bar" id="wordBankBar" style="display: none;"></div>
 
         <!-- Multiple Choice Container -->
         <div class="options-list" id="mcOptionsContainer"></div>
@@ -148,14 +182,18 @@
             <button class="btn btn-primary" id="fillSubmitBtn" type="button" data-i18n="btnCheckAnswer">
               提交答案
             </button>
+            <button class="btn btn-secondary" id="fillRevealBtn" type="button" data-i18n="btnRevealAnswer">
+              看答案
+            </button>
           </div>
-          <div class="fill-tip" data-i18n="fillTip">輸入答案後按 Enter 提交（不區分大小寫）</div>
+          <div class="fill-tip" data-i18n="fillTip">輸入答案後按 Enter 提交（不區分大小寫；不懂可按「看答案」）</div>
         </div>
 
         <!-- Feedback & Explanation Box -->
         <div class="feedback-box" id="feedbackBox" style="display: none;">
           <div class="feedback-header" id="feedbackHeader"></div>
           <div class="feedback-correct-line" id="feedbackCorrectLine"></div>
+          <div class="feedback-diff" id="feedbackDiff" style="display: none;"></div>
           <div class="feedback-explanation">
             <div class="explanation-label" data-i18n="explanationLabel">題目詳解</div>
             <p id="feedbackExplanationText"></p>
@@ -200,6 +238,28 @@
       </div>
 
       <div id="resultReviewList" class="review-list"></div>
+    </section>
+
+    <!-- ================= WRONG BANK VIEW ================= -->
+    <section id="view-wrong-bank" class="view">
+      <div class="history-header">
+        <div class="history-header-left">
+          <button class="btn btn-ghost" id="wrongBankBackBtn" type="button">
+            ← <span data-i18n="btnBackHome">返回分類</span>
+          </button>
+          <h1 class="section-title" data-i18n="wrongBankHeading">錯題本</h1>
+        </div>
+        <button class="btn btn-primary" id="wrongBankPracticeBtn" type="button" disabled>
+          <span>🔁</span>
+          <span data-i18n="btnPracticeAllWrongNow">馬上重做所有錯題</span>
+        </button>
+      </div>
+
+      <p class="section-desc" style="margin-bottom: 16px;" data-i18n="wrongBankDesc">
+        自動收集最近一次答錯的題目；重做並答對後會自動移出錯題本。
+      </p>
+
+      <div id="wrongBankList" class="review-list"></div>
     </section>
 
     <!-- ================= HISTORY VIEW ================= -->

@@ -120,7 +120,7 @@ window.QUIZ_DATA = {
         prompt: "I need to ___ the problems in Maths.",
         options: [
           { key: "A", text: "deal with" },
-          { key: "B", text: "breath out" },
+          { key: "B", text: "breathe out" },
           { key: "C", text: "cheer up" },
           { key: "D", text: "get away" }
         ],
@@ -132,7 +132,7 @@ window.QUIZ_DATA = {
         id: "pv-13",
         num: 13,
         type: "mc",
-        prompt: "She need to ____ a quite place to revise for the coming quiz.",
+        prompt: "She needs to ____ a quiet place to revise for the coming quiz.",
         options: [
           { key: "A", text: "deal with" },
           { key: "B", text: "look for" },
@@ -718,8 +718,8 @@ window.QUIZ_DATA = {
         prompt: "Who invented an early electric battery?",
         options: [
           { key: "A", text: "Alessandro Volta" },
-          { key: "B", text: "Louis Pastour" },
-          { key: "C", text: "Issac Newton" },
+          { key: "B", text: "Louis Pasteur" },
+          { key: "C", text: "Isaac Newton" },
           { key: "D", text: "James Watt" }
         ],
         answer: "A",
@@ -837,14 +837,14 @@ window.QUIZ_DATA = {
         type: "mc",
         prompt: "Who invented the first practical sewing machine widely used for making clothes?",
         options: [
-          { key: "A", text: "Issac Singer" },
+          { key: "A", text: "Isaac Singer" },
           { key: "B", text: "Albert Einstein" },
           { key: "C", text: "Galileo Galilei" },
           { key: "D", text: "Michael Faraday" }
         ],
         answer: "A",
-        explanationZh: "Isaac Singer（工作紙拼作 Issac Singer）改良並普及了實用的縫紉機（sewing machine）。",
-        explanationEn: "Isaac Singer (spelled 'Issac Singer' on the worksheet) developed the first practical sewing machine."
+        explanationZh: "Isaac Singer（勝家縫紉機創辦人）改良並普及了實用的縫紉機（sewing machine）。",
+        explanationEn: "Isaac Singer developed the first practical and widely used sewing machine."
       },
       {
         id: "inv-34",
@@ -1067,7 +1067,9 @@ window.QUIZ_DATA = {
         answer: "The teachers asked if they had to be at the hall by five o'clock.",
         accepted: [
           "The teachers asked if they had to be at the hall by five o'clock.",
-          "The teachers asked whether they had to be at the hall by five o'clock."
+          "The teachers asked whether they had to be at the hall by five o'clock.",
+          "The teachers asked if they had to be at the hall by 5 o'clock.",
+          "The teachers asked whether they had to be at the hall by 5 o'clock."
         ],
         explanationZh: "we → they；情態動詞 must 表示義務時，在間接引語中退一格為 had to（if they had to be...）。",
         explanationEn: "Change 'we' -> 'they', and backshift 'must' (obligation) to 'had to'."
