@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3 GE Test 1 刷題練習 · Quiz Practice</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="brandBtn" type="button">
+        <span class="brand-icon">📘</span>
+        <span class="brand-text">
+          <span class="brand-title" data-i18n="appTitle">S3 GE Test 1 刷題練習</span>
+          <span class="brand-sub" data-i18n="appSub">Self-test 分類溫習系統</span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button class="nav-btn" id="historyNavBtn" type="button">
+          <span>📋</span>
+          <span data-i18n="navHistory">作答紀錄</span>
+          <span class="badge-pill" id="historyCountBadge">0</span>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="zh" type="button">繁中</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================= HOME VIEW (Category Selection) ================= -->
+    <section id="view-home" class="view active">
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statTotalAttempts">總練習次數</div>
+          <div class="stat-value" id="statTotalAttempts">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statAvgScore">平均正確率</div>
+          <div class="stat-value" id="statAvgScore">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statWrongCount">累積錯題數</div>
+          <div class="stat-value accent-danger" id="statWrongCount">0</div>
+        </div>
+        <div class="stat-card stat-action-card">
+          <button class="btn btn-danger-soft" id="practiceAllWrongBtn" type="button" disabled>
+            <span>🔁</span>
+            <span data-i18n="btnPracticeWrong">重做錯題</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" data-i18n="selfTestHeading">Self-test 分類選擇</h1>
+          <p class="section-desc" data-i18n="selfTestDesc">對應 GE Test 1 大綱右側 Self-test 清單，點擊分類開始刷題</p>
+        </div>
+        <div class="header-controls">
+          <button class="btn btn-primary" id="practiceAllBtn" type="button">
+            <span>🚀</span>
+            <span data-i18n="btnPracticeAll">全部做曬</span>
+            <span class="btn-count-tag" id="allQsCountTag">132</span>
+          </button>
+          <button class="btn btn-secondary" id="toggleMultiSelectBtn" type="button">
+            <span>☑️</span>
+            <span data-i18n="btnMultiSelect">自選多個分類</span>
+          </button>
+          <label class="toggle-control">
+            <input type="checkbox" id="shuffleToggle" />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label" data-i18n="shuffleLabel">隨機出題</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Multi-Select Action Bar (shown only in multi-select mode) -->
+      <div class="multi-select-bar" id="multiSelectBar" style="display: none;">
+        <div class="multi-select-info">
+          <span class="multi-select-title" id="multiSelectStatus">已選 0 個分類（共 0 題）</span>
+        </div>
+        <div class="multi-select-actions">
+          <button class="btn btn-ghost" id="multiSelectAllBtn" type="button" data-i18n="btnSelectAll">全選</button>
+          <button class="btn btn-ghost" id="multiSelectClearBtn" type="button" data-i18n="btnClearSelection">清除</button>
+          <button class="btn btn-primary" id="startMultiSelectBtn" type="button" disabled>
+            <span data-i18n="btnStartSelected">開始合併刷題</span> →
+          </button>
+        </div>
+      </div>
+
+      <div id="selfTestGrid" class="category-grid"></div>
+
+      <div class="section-header section-header-sub">
+        <div>
+          <h2 class="section-title-sm" data-i18n="extraHeading">工作紙其他題目</h2>
+          <p class="section-desc" data-i18n="extraDesc">已收錄工作紙其餘部分，方便一併溫習</p>
+        </div>
+      </div>
+
+      <div id="extraPdfGrid" class="category-grid"></div>
+    </section>
+
+    <!-- ================= QUIZ VIEW ================= -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-topbar">
+        <button class="btn btn-ghost" id="quizBackBtn" type="button">
+          ← <span data-i18n="btnBackHome">返回分類</span>
+        </button>
+        <div class="quiz-meta">
+          <span class="quiz-cat-badge" id="quizCatBadge">Category</span>
+          <span class="quiz-progress-text" id="quizProgressText">1 / 10</span>
+        </div>
+        <div class="quiz-live-score" id="quizLiveScore">✓ 0</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+      </div>
+
+      <article class="card question-card">
+        <div class="question-header">
+          <span class="q-num-badge" id="qNumBadge">Q1</span>
+          <span class="q-type-tag" id="qTypeTag">Multiple Choice</span>
+        </div>
+
+        <div class="question-prompt" id="questionPrompt"></div>
+
+        <!-- Multiple Choice Container -->
+        <div class="options-list" id="mcOptionsContainer"></div>
+
+        <!-- Fill-in-the-blank Container -->
+        <div class="fill-container" id="fillContainer" style="display: none;">
+          <div class="fill-input-row">
+            <input
+              type="text"
+              id="fillInput"
+              class="fill-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button class="btn btn-primary" id="fillSubmitBtn" type="button" data-i18n="btnCheckAnswer">
+              提交答案
+            </button>
+          </div>
+          <div class="fill-tip" data-i18n="fillTip">輸入答案後按 Enter 提交（不區分大小寫）</div>
+        </div>
+
+        <!-- Feedback & Explanation Box -->
+        <div class="feedback-box" id="feedbackBox" style="display: none;">
+          <div class="feedback-header" id="feedbackHeader"></div>
+          <div class="feedback-correct-line" id="feedbackCorrectLine"></div>
+          <div class="feedback-explanation">
+            <div class="explanation-label" data-i18n="explanationLabel">題目詳解</div>
+            <p id="feedbackExplanationText"></p>
+          </div>
+        </div>
+
+        <div class="question-footer">
+          <button class="btn btn-primary btn-lg" id="nextQuestionBtn" type="button" style="display: none;">
+            <span id="nextQuestionBtnText">下一題</span> →
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= RESULT VIEW ================= -->
+    <section id="view-result" class="view">
+      <div class="card result-hero">
+        <div class="result-badge" id="resultCatName">S3_Phrasal verb</div>
+        <div class="result-score-ring">
+          <div class="result-percent" id="resultPercent">80%</div>
+          <div class="result-fraction" id="resultFraction">8 / 10</div>
+        </div>
+        <div class="result-substats">
+          <span class="substat-pill correct" id="resultCorrectPill">✓ 8</span>
+          <span class="substat-pill wrong" id="resultWrongPill">✗ 2</span>
+          <span class="substat-pill time" id="resultTimePill">⏱ 01:20</span>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="retrySameCatBtn" type="button" data-i18n="btnPracticeAgain">再刷一次</button>
+          <button class="btn btn-danger-soft" id="retrySessionWrongBtn" type="button" style="display: none;" data-i18n="btnRetryWrong">只重做本輪錯題</button>
+          <button class="btn btn-secondary" id="resultToHistoryBtn" type="button" data-i18n="btnViewHistory">查看作答紀錄</button>
+          <button class="btn btn-ghost" id="resultBackHomeBtn" type="button" data-i18n="btnBackHome">返回分類</button>
+        </div>
+      </div>
+
+      <div class="review-toolbar">
+        <h2 class="section-title-sm" data-i18n="reviewHeading">本輪答題檢討</h2>
+        <div class="filter-tabs" id="resultFilterTabs">
+          <button class="filter-tab active" data-filter="all" type="button" data-i18n="filterAll">全部題目</button>
+          <button class="filter-tab" data-filter="wrong" type="button" data-i18n="filterWrong">只看錯題</button>
+        </div>
+      </div>
+
+      <div id="resultReviewList" class="review-list"></div>
+    </section>
+
+    <!-- ================= HISTORY VIEW ================= -->
+    <section id="view-history" class="view">
+      <div class="history-header">
+        <div class="history-header-left">
+          <button class="btn btn-ghost" id="historyBackBtn" type="button">
+            ← <span data-i18n="btnBackHome">返回分類</span>
+          </button>
+          <h1 class="section-title" data-i18n="historyHeading">作答紀錄</h1>
+        </div>
+        <button class="btn btn-danger-outline" id="clearHistoryBtn" type="button" data-i18n="btnClearHistory">
+          清除全部紀錄
+        </button>
+      </div>
+
+      <div class="history-filters" id="historyFilterBar"></div>
+
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- ================= RECORD DETAIL VIEW ================= -->
+    <section id="view-record-detail" class="view">
+      <div class="history-header">
+        <div class="history-header-left">
+          <button class="btn btn-ghost" id="recordDetailBackBtn" type="button">
+            ← <span data-i18n="btnBackHistory">返回紀錄列表</span>
+          </button>
+          <h1 class="section-title" id="recordDetailTitle">紀錄詳情</h1>
+        </div>
+      </div>
+
+      <div class="card record-summary-bar" id="recordSummaryBar"></div>
+
+      <div class="review-toolbar">
+        <h2 class="section-title-sm" data-i18n="recordQuestionsHeading">作答明細與錯題解釋</h2>
+        <div class="filter-tabs" id="recordFilterTabs">
+          <button class="filter-tab active" data-filter="all" type="button" data-i18n="filterAll">全部題目</button>
+          <button class="filter-tab" data-filter="wrong" type="button" data-i18n="filterWrong">只看錯題</button>
+        </div>
+      </div>
+
+      <div id="recordDetailList" class="review-list"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
