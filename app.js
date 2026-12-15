@@ -10,18 +10,19 @@
     zh: {
       appTitle: "S3 GE Test 1 刷題練習",
       appSub: "Self-test 分類溫習系統",
-      navGrammar: "語法表",
+      navGrammar: "速查表",
       navWrongBank: "錯題本",
       navHistory: "作答紀錄",
       btnBack: "返回",
       btnBackQuiz: "返回答題",
-      grammarHeading: "語法轉換 ＆ Tenses 速查表",
-      grammarDesc: "GE Test 1 必考：代名詞、間接問句時態與字詞轉換、唔使轉清單及 7 大時態總表",
+      grammarHeading: "語法轉換、Tenses ＆ 發明家速查表",
+      grammarDesc: "GE Test 1 必考：代名詞、間接問句轉換、唔使轉清單、7 大時態及 15 題發明家對照表",
       gramTabAll: "全部速查",
       gramTabPronouns: "1. 代名詞轉換",
       gramTabBackshift: "2. 間接引語時態",
       gramTabWords: "3. 時間/地點字",
       gramTabTenses: "4. Tenses 總表",
+      gramTabInventors: "5. 發明家對照表",
       btnResume: "繼續練習",
       btnDiscard: "放棄",
       resumeTitle: (name) => `有未完成的練習：${name}`,
@@ -132,18 +133,19 @@
     en: {
       appTitle: "S3 GE Test 1 Quiz",
       appSub: "Self-test Categorized Practice",
-      navGrammar: "Grammar",
+      navGrammar: "Study Sheet",
       navWrongBank: "Wrong Bank",
       navHistory: "History",
       btnBack: "Back",
       btnBackQuiz: "Back to Quiz",
-      grammarHeading: "Reported Speech & Tenses Cheat Sheet",
-      grammarDesc: "Complete conversion tables for Pronouns, Tense Backshift, Time/Place words, No-Change rules & 7 Tenses.",
+      grammarHeading: "Grammar, Tenses & Inventors Cheat Sheet",
+      grammarDesc: "Complete reference for Pronouns, Tense Backshift, Time/Place words, 7 Tenses & 15 Inventors.",
       gramTabAll: "All Tables",
       gramTabPronouns: "1. Pronouns",
       gramTabBackshift: "2. Tense Backshift",
       gramTabWords: "3. Time & Place",
       gramTabTenses: "4. Tenses Table",
+      gramTabInventors: "5. Inventors",
       btnResume: "Resume",
       btnDiscard: "Discard",
       resumeTitle: (name) => `Unfinished session: ${name}`,
@@ -1520,6 +1522,51 @@
               <li>${isZh ? "<strong>Past Simple vs Present Perfect</strong>：見到 <code>yesterday / an hour ago</code> 必用 <strong>Past Simple</strong>；見到 <code>since / yet / already</code>（現在語境）用 <strong>Present Perfect</strong>。" : "<strong>Past Simple vs Present Perfect</strong>: Use Past Simple with <code>yesterday / ago</code>; Present Perfect with <code>since / yet / already</code>."}</li>
               <li>${isZh ? "<strong>Past Perfect vs Past Perfect Cont.</strong>：強調「已發生／完成」(<code>already / by the time</code>) → <code>had + V3</code>；強調「持續咗幾耐」(<code>for 15 minutes / for several weeks</code>) → <code>had been + V-ing</code>。" : "<strong>Past Perfect vs Cont.</strong>: Finished result → <code>had + V3</code>; duration (<code>for 15 mins</code>) → <code>had been + V-ing</code>."}</li>
               <li>${isZh ? "<strong>特例</strong>：<code>we'd better</code> (had better) 後面永遠接<strong>原形動詞</strong>（<code>we'd better make</code>）。" : "<strong>Special</strong>: <code>'d better</code> (had better) + bare infinitive (<code>make</code>)."}</li>
+            </ul>
+          </div>
+        </div>
+      `);
+    }
+
+    if (show("inventors")) {
+      sections.push(`
+        <div class="grammar-card">
+          <h2>${isZh ? "五、發明家與發明對照表（工作紙 Q21–35 全收錄）" : "5. Famous Inventors & Inventions Reference (Q21–35)"}</h2>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>${isZh ? "題號" : "Q#"}</th>
+                  <th>${isZh ? "發明家 / 科學家" : "Inventor / Scientist"}</th>
+                  <th>${isZh ? "發明 / 成就" : "Invention / Discovery"}</th>
+                  <th>${isZh ? "快速記憶關鍵字" : "Key Memory Hook"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Q21</code></td><td><strong>Percy Spencer</strong>${isZh ? "<br>珀西·史賓賽" : ""}</td><td class="arrow-col"><strong>Microwave oven</strong>${isZh ? "（微波爐）" : ""}</td><td>${isZh ? "加熱食物的家用品（heat food）" : "Household product to heat food (1945)"}</td></tr>
+                <tr><td><code>Q22</code></td><td><strong>Walter Hunt</strong>${isZh ? "<br>華特·杭特" : ""}</td><td class="arrow-col"><strong>First practical safety pin</strong>${isZh ? "（實用安全別針）" : ""}</td><td>${isZh ? "安全別針（safety pin）" : "Invented the safety pin (1849)"}</td></tr>
+                <tr><td><code>Q23</code></td><td><strong>Galileo Galilei</strong>${isZh ? "<br>伽利略" : ""}</td><td class="arrow-col"><strong>Improved telescope &amp; 4 moons of Jupiter</strong>${isZh ? "（改良望遠鏡、發現木星四顆衛星）" : ""}</td><td>${isZh ? "望遠鏡 telescope ＋ 木星四衛星" : "Improved telescope + 4 moons of Jupiter"}</td></tr>
+                <tr><td><code>Q24</code></td><td><strong>George Eastman</strong>${isZh ? "<br>喬治·伊士曼" : ""}</td><td class="arrow-col"><strong>First portable camera</strong>${isZh ? "（第一台便攜式相機）" : ""}</td><td>${isZh ? "柯達創辦人，讓普通人輕鬆拍照（photography easy）" : "Kodak founder; made photography easy for everyday people"}</td></tr>
+                <tr><td><code>Q25</code></td><td><strong>Alessandro Volta</strong>${isZh ? "<br>伏特" : ""}</td><td class="arrow-col"><strong>Early electric battery</strong>${isZh ? "（早期電池）" : ""}</td><td>${isZh ? "電壓單位 Volt（伏特）→ 電池 battery" : "Unit 'volt' named after him → electric battery (1800)"}</td></tr>
+                <tr><td><code>Q26</code></td><td><strong>Thomas Edison</strong>${isZh ? "<br>愛迪生" : ""}</td><td class="arrow-col"><strong>Practical incandescent light bulb</strong>${isZh ? "（實用白熾燈泡）" : ""}</td><td>${isZh ? "燈泡 light bulb" : "Practical incandescent light bulb"}</td></tr>
+                <tr><td><code>Q27</code></td><td><strong>The Wright brothers</strong>${isZh ? "<br>萊特兄弟" : ""}</td><td class="arrow-col"><strong>First powered airplane flight</strong>${isZh ? "（首次動力飛機飛行）" : ""}</td><td>${isZh ? "1903 年、飛機 airplane flight" : "First successful powered airplane flight (1903)"}</td></tr>
+                <tr><td><code>Q28</code></td><td><strong>John Logie Baird</strong>${isZh ? "<br>約翰·貝爾德" : ""}</td><td class="arrow-col"><strong>First working television system</strong>${isZh ? "（第一套可運作電視系統）" : ""}</td><td>${isZh ? "1920s、電視 television" : "First working television system (1920s)"}</td></tr>
+                <tr><td><code>Q29</code></td><td><strong>Isaac Newton</strong>${isZh ? "<br>牛頓" : ""}</td><td class="arrow-col"><strong>Law of gravity</strong>${isZh ? "（萬有引力定律）" : ""}</td><td>${isZh ? "地心吸力／萬有引力 law of gravity" : "Famous for the law of gravity"}</td></tr>
+                <tr><td><code>Q30</code></td><td><strong>Vint Cerf &amp; Robert Kahn</strong>${isZh ? "<br>瑟夫 ＆ 卡恩" : ""}</td><td class="arrow-col"><strong>The Internet</strong>${isZh ? "（網際網路）" : ""}</td><td>${isZh ? "注意題目考動詞：Who <code>invented</code> the Internet?" : "Question tests verb: Who <code>invented</code> the Internet?"}</td></tr>
+                <tr><td><code>Q31</code></td><td>—</td><td class="arrow-col"><strong>Microscope</strong>${isZh ? "（顯微鏡）" : ""}</td><td>${isZh ? "看極微小事物（tiny things）；望遠鏡是 Telescope" : "See tiny things too small for our eyes (vs Telescope)"}</td></tr>
+                <tr><td><code>Q32</code></td><td><strong>James Watt</strong>${isZh ? "<br>瓦特" : ""}</td><td class="arrow-col"><strong>First practical steam engine</strong>${isZh ? "（實用蒸汽機）" : ""}</td><td>${isZh ? "功率單位 Watt → 推動火車與工廠的蒸汽機 steam engine" : "Steam engine powering trains and factories"}</td></tr>
+                <tr><td><code>Q33</code></td><td><strong>Isaac Singer</strong>${isZh ? "<br>艾薩克·勝家" : ""}</td><td class="arrow-col"><strong>First practical sewing machine</strong>${isZh ? "（實用縫紉機）" : ""}</td><td>${isZh ? "勝家縫紉機（making clothes）" : "Widely used sewing machine for making clothes"}</td></tr>
+                <tr><td><code>Q34</code></td><td><strong>Charles Babbage</strong>${isZh ? "<br>查爾斯·巴貝奇" : ""}</td><td class="arrow-col"><strong>First modern computer printer</strong>${isZh ? "（第一台現代電腦印表機）" : ""}</td><td>${isZh ? "電腦之父 → 設計 computer printer" : "Father of the computer; designed the first computer printer"}</td></tr>
+                <tr><td><code>Q35</code></td><td><strong>Alexander Graham Bell</strong>${isZh ? "<br>貝爾" : ""}</td><td class="arrow-col"><strong>First practical telephone</strong>${isZh ? "（實用電話）" : ""}</td><td>${isZh ? "Bell（鈴聲）→ 遠距離通話電話 telephone (1876)" : "Bell → telephone for talking over long distances (1876)"}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grammar-callout warn">
+            <strong>${isZh ? "💡 3 秒速背聯想法：" : "💡 Quick Memory Tricks:"}</strong>
+            <ul>
+              <li>${isZh ? "<strong>Volta</strong>（伏特）→ 電池 <strong>Battery</strong> ｜ <strong>Watt</strong>（瓦特）→ 蒸汽機 <strong>Steam engine</strong> ｜ <strong>Bell</strong>（鈴）→ 電話 <strong>Telephone</strong>" : "<strong>Volta</strong> → <strong>Battery</strong> | <strong>Watt</strong> → <strong>Steam engine</strong> | <strong>Bell</strong> → <strong>Telephone</strong>"}</li>
+              <li>${isZh ? "<strong>Babbage</strong>（巴貝奇）→ <strong>Computer printer</strong> ｜ <strong>Baird</strong>（貝爾德）→ <strong>TV (1920s)</strong> ｜ <strong>Eastman</strong>（柯達）→ <strong>Camera</strong>" : "<strong>Babbage</strong> → <strong>Computer printer</strong> | <strong>Baird</strong> → <strong>TV (1920s)</strong> | <strong>Eastman</strong> → <strong>Camera</strong>"}</li>
+              <li>${isZh ? "<strong>Spencer</strong> → <strong>Microwave</strong> ｜ <strong>Hunt</strong> → <strong>Safety pin</strong> ｜ <strong>Singer</strong> → <strong>Sewing machine</strong>" : "<strong>Spencer</strong> → <strong>Microwave</strong> | <strong>Hunt</strong> → <strong>Safety pin</strong> | <strong>Singer</strong> → <strong>Sewing machine</strong>"}</li>
             </ul>
           </div>
         </div>
