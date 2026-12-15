@@ -3,6 +3,8 @@
   const STORAGE_KEY_LANG = "s3_ge_test1_quiz_lang_v1";
   const STORAGE_KEY_THEME = "s3_ge_test1_quiz_theme_v1";
   const STORAGE_KEY_ACTIVE = "s3_ge_test1_quiz_active_session_v1";
+  const STORAGE_KEY_SHUFFLE = "s3_ge_test1_quiz_shuffle_v1";
+  const STORAGE_KEY_LOOP = "s3_ge_test1_quiz_loop_v1";
 
   const I18N = {
     zh: {
@@ -31,6 +33,10 @@
       customModePrefix: "自選合併：",
       customFilterChip: "自選合併",
       shuffleLabel: "隨機出題",
+      loopLabel: "循環刷題",
+      roundBadge: (r) => `🔁 第 ${r} 輪`,
+      btnNextRound: (r) => `開始第 ${r} 輪`,
+      loopToastMsg: (r, score, total, pct) => `🎉 第 ${r} 輪完成（${score}/${total} · ${pct}%），已儲存紀錄並隨機開始第 ${r + 1} 輪！`,
       extraHeading: "工作紙其他題目",
       extraDesc: "收錄時態工作紙（Text 1–3）與問路對話（Q1–10），方便一併溫習",
       tagPdf: "工作紙原題",
@@ -118,6 +124,10 @@
       customModePrefix: "Combined: ",
       customFilterChip: "Combined",
       shuffleLabel: "Shuffle",
+      loopLabel: "Loop Mode",
+      roundBadge: (r) => `🔁 Round ${r}`,
+      btnNextRound: (r) => `Start Round ${r}`,
+      loopToastMsg: (r, score, total, pct) => `🎉 Round ${r} complete (${score}/${total} · ${pct}%)! Saved to history — starting shuffled Round ${r + 1}!`,
       extraHeading: "Other Worksheet Questions",
       extraDesc: "Includes Tenses Worksheet (Text 1–3) & Asking for Directions (Q1–10).",
       tagPdf: "Worksheet",
@@ -249,6 +259,8 @@
       questionIds: session.questions.map((q) => q.id),
       index: session.answered ? session.index + 1 : session.index,
       score: session.score,
+      round: session.round || 1,
+      loopMode: Boolean(session.loopMode),
       elapsedSec: Math.max(1, Math.round((Date.now() - session.startedAt) / 1000)),
       items: session.items
     };
@@ -626,25 +638,55 @@
     }
   }
 
+  // Prepare question list with optional question & MC option shuffling
+  function prepareSessionQuestions(questionList, shuffle) {
+    const ordered = shuffle ? shuffleArray(questionList) : [...questionList];
+    const letters = ["A", "B", "C", "D", "E", "F"];
+    return ordered.map((q) => {
+      if (q.type === "mc" && Array.isArray(q.options)) {
+        const opts = shuffle ? shuffleArray(q.options) : [...q.options];
+        const displayOptions = opts.map((opt, idx) => ({
+          displayKey: letters[idx] || opt.key,
+          origKey: opt.key,
+          text: opt.text
+        }));
+        return { ...q, displayOptions };
+      }
+      return { ...q };
+    });
+  }
+
   // ================= QUIZ LOGIC =================
-  function startQuiz(categoryId, questionList, customLabel = null, sourceCatIds = null) {
+  function startQuiz(categoryId, questionList, customLabel = null, sourceCatIds = null, round = 1, toastMsg = null) {
     clearActiveSession();
     const shuffle = document.getElementById("shuffleToggle").checked;
-    const questions = shuffle ? shuffleArray(questionList) : [...questionList];
+    const loopMode = document.getElementById("loopToggle").checked;
+    const questions = prepareSessionQuestions(questionList, shuffle);
 
     session = {
       categoryId,
       customLabel,
       sourceCatIds,
+      baseQuestions: questionList.map((q) => ({ ...q })),
       questions,
       index: 0,
       score: 0,
+      round,
+      loopMode,
       answered: false,
       currentUserAnswer: null,
       currentIsCorrect: false,
       startedAt: Date.now(),
       items: []
     };
+
+    const toastEl = document.getElementById("loopToast");
+    if (toastMsg) {
+      toastEl.textContent = toastMsg;
+      toastEl.style.display = "block";
+    } else {
+      toastEl.style.display = "none";
+    }
 
     showView("quiz");
     renderQuizQuestion();
@@ -653,20 +695,26 @@
   function resumeSavedSession() {
     const saved = loadActiveSession();
     if (!saved) return;
-    const questions = saved.questionIds.map((id) => getQuestionById(id)).filter(Boolean);
-    if (questions.length === 0 || saved.index >= questions.length) {
+    const rawQuestions = saved.questionIds.map((id) => getQuestionById(id)).filter(Boolean);
+    if (rawQuestions.length === 0 || saved.index >= rawQuestions.length) {
       clearActiveSession();
       renderHome();
       return;
     }
 
+    const shuffle = document.getElementById("shuffleToggle").checked;
+    const questions = prepareSessionQuestions(rawQuestions, false);
+
     session = {
       categoryId: saved.categoryId,
       customLabel: saved.customLabel,
       sourceCatIds: saved.sourceCatIds,
-      questions,
+      baseQuestions: rawQuestions,
+      questions: shuffle ? questions.map((q) => (q.type === "mc" ? prepareSessionQuestions([q], true)[0] : q)) : questions,
       index: saved.index,
       score: saved.score,
+      round: saved.round || 1,
+      loopMode: Boolean(saved.loopMode),
       answered: false,
       currentUserAnswer: null,
       currentIsCorrect: false,
@@ -674,6 +722,7 @@
       items: saved.items || []
     };
 
+    document.getElementById("loopToast").style.display = "none";
     showView("quiz");
     renderQuizQuestion();
   }
@@ -693,6 +742,13 @@
         : getCatShortName(session.categoryId, session.customLabel);
 
     document.getElementById("quizCatBadge").textContent = badgeLabel;
+    const roundBadge = document.getElementById("quizRoundBadge");
+    if (session.loopMode) {
+      roundBadge.style.display = "inline-block";
+      roundBadge.textContent = t("roundBadge", session.round || 1);
+    } else {
+      roundBadge.style.display = "none";
+    }
     document.getElementById("quizProgressText").textContent = `${session.index + 1} / ${total}`;
     document.getElementById("quizLiveScore").textContent = `✓ ${session.score}`;
     document.getElementById("quizProgressFill").style.width = `${((session.index + (session.answered ? 1 : 0)) / total) * 100}%`;
@@ -725,24 +781,25 @@
       fillContainer.style.display = "none";
       mcContainer.innerHTML = "";
 
-      q.options.forEach((opt) => {
+      const optsToRender = q.displayOptions || q.options.map((o) => ({ displayKey: o.key, origKey: o.key, text: o.text }));
+      optsToRender.forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "option-btn";
         btn.disabled = session.answered;
 
         if (session.answered) {
-          if (opt.key === q.answer) btn.classList.add("correct");
-          else if (opt.key === session.currentUserAnswer && !session.currentIsCorrect) {
+          if (opt.origKey === q.answer) btn.classList.add("correct");
+          else if (opt.origKey === session.currentUserAnswer && !session.currentIsCorrect) {
             btn.classList.add("wrong");
           }
         }
 
         btn.innerHTML = `
-          <span class="option-key">${opt.key}</span>
+          <span class="option-key">${opt.displayKey}</span>
           <span>${escapeHtml(opt.text)}</span>
         `;
-        btn.addEventListener("click", () => submitMcAnswer(opt.key));
+        btn.addEventListener("click", () => submitMcAnswer(opt.origKey));
         mcContainer.appendChild(btn);
       });
     } else {
@@ -807,7 +864,12 @@
         feedbackDiff.style.display = "none";
       } else {
         correctLine.style.display = "block";
-        correctLine.textContent = `${t("correctAnswerIs")}${formatOptionDisplay(q, q.answer)}`;
+        let displayAns = formatOptionDisplay(q, q.answer);
+        if (q.type === "mc" && q.displayOptions) {
+          const matchOpt = q.displayOptions.find((o) => o.origKey === q.answer);
+          if (matchOpt) displayAns = `${matchOpt.displayKey}. ${matchOpt.text}`;
+        }
+        correctLine.textContent = `${t("correctAnswerIs")}${displayAns}`;
 
         // Show smart diff & reported-question '?' warning if applicable
         const diffNotes = [];
@@ -831,8 +893,12 @@
       document.getElementById("feedbackExplanationText").textContent = getExplanation(q);
       revealBtn.style.display = "none";
       nextBtn.style.display = "inline-flex";
-      document.getElementById("nextQuestionBtnText").textContent =
-        session.index === total - 1 ? t("btnFinish") : t("btnNext");
+      const isLast = session.index === total - 1;
+      document.getElementById("nextQuestionBtnText").textContent = isLast
+        ? session.loopMode
+          ? t("btnNextRound", (session.round || 1) + 1)
+          : t("btnFinish")
+        : t("btnNext");
       setTimeout(() => nextBtn.focus(), 30);
     } else {
       feedbackBox.style.display = "none";
@@ -894,6 +960,7 @@
 
   function nextQuestion() {
     if (!session || !session.answered) return;
+    document.getElementById("loopToast").style.display = "none";
     if (session.index < session.questions.length - 1) {
       session.index += 1;
       session.answered = false;
@@ -922,9 +989,27 @@
 
     history.unshift(record);
     saveHistory();
+    updateTopbarBadges();
+
+    // If Loop Mode is enabled, automatically start the next freshly shuffled round!
+    if (session.loopMode) {
+      const pct = Math.round((record.score / record.total) * 100);
+      const finishedRound = session.round || 1;
+      const nextRound = finishedRound + 1;
+      const toastMsg = t("loopToastMsg", finishedRound, record.score, record.total, pct);
+      startQuiz(
+        session.categoryId,
+        session.baseQuestions || session.questions,
+        session.customLabel,
+        session.sourceCatIds,
+        nextRound,
+        toastMsg
+      );
+      return;
+    }
+
     session.completedRecord = record;
     resultFilter = "all";
-    updateTopbarBadges();
     showView("result");
     renderResult();
   }
@@ -1278,12 +1363,14 @@
   document.getElementById("revealAnswerBtn").addEventListener("click", revealAnswer);
   document.getElementById("nextQuestionBtn").addEventListener("click", nextQuestion);
 
-  // Unified Keyboard Handler (fixes double-Enter and disabled-input edge cases)
+  // Unified Keyboard Handler (prevents double-trigger on focused buttons & supports shuffled MC keys)
   document.addEventListener("keydown", (e) => {
     if (currentView !== "quiz" || !session) return;
     const q = session.questions[session.index];
 
     if (e.key === "Enter") {
+      // Let focused buttons handle their own Enter click cleanly
+      if (e.target && e.target.tagName === "BUTTON") return;
       if (q.type === "fill" && !session.answered) {
         e.preventDefault();
         submitFillAnswer();
@@ -1296,9 +1383,11 @@
 
     if (q.type === "mc" && !session.answered) {
       const keyMap = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
-      const chosen = keyMap[e.key.toLowerCase()];
-      if (chosen && q.options.some((o) => o.key === chosen)) {
-        submitMcAnswer(chosen);
+      const chosenDisplay = keyMap[e.key.toLowerCase()];
+      if (chosenDisplay) {
+        const opts = q.displayOptions || q.options.map((o) => ({ displayKey: o.key, origKey: o.key }));
+        const match = opts.find((o) => o.displayKey === chosenDisplay);
+        if (match) submitMcAnswer(match.origKey);
       }
     }
   });
@@ -1376,6 +1465,20 @@
       recordFilter = tab.dataset.filter;
       renderRecordDetail();
     });
+  });
+
+  // Persist Shuffle & Loop toggles (Shuffle defaults to ON!)
+  const shuffleToggleEl = document.getElementById("shuffleToggle");
+  const loopToggleEl = document.getElementById("loopToggle");
+  const savedShuffle = localStorage.getItem(STORAGE_KEY_SHUFFLE);
+  shuffleToggleEl.checked = savedShuffle === null ? true : savedShuffle === "true";
+  loopToggleEl.checked = localStorage.getItem(STORAGE_KEY_LOOP) === "true";
+
+  shuffleToggleEl.addEventListener("change", () => {
+    localStorage.setItem(STORAGE_KEY_SHUFFLE, String(shuffleToggleEl.checked));
+  });
+  loopToggleEl.addEventListener("change", () => {
+    localStorage.setItem(STORAGE_KEY_LOOP, String(loopToggleEl.checked));
   });
 
   // Init

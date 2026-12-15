@@ -1831,8 +1831,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "Sorry, I forgot to bring my umbrella today." }
         ],
         answer: "B",
-        explanationZh: "A 問「請問怎樣去最近的火車站？」(how can I get to...)，應該回答指路方向：B「直走並在銀行處左轉」。",
-        explanationEn: "A is asking for directions ('how can I get to...'). B gives clear directions: 'Go straight ahead and turn left at the bank.'"
+        explanationZh: "A 問「請問怎樣去最近的火車站？」(how can I get to...)，應該回答指路方向：「Go straight ahead and turn left at the bank.（直走並在銀行處左轉）」。",
+        explanationEn: "A is asking for directions ('how can I get to...'). The correct reply gives clear directions: 'Go straight ahead and turn left at the bank.'"
       },
       {
         id: "dir-2",
@@ -1846,8 +1846,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "Yes, there are many old pictures inside." }
         ],
         answer: "A",
-        explanationZh: "Tom 問「大三巴離這裡遠嗎？」，A 回答距離／步行時間：「不遠，從這裡走路只要五分鐘」，最切題。",
-        explanationEn: "Tom asks about distance ('Is it far from here?'). A directly answers the distance: 'No, it's just a five-minute walk from here.'"
+        explanationZh: "Tom 問「大三巴離這裡遠嗎？」，應回答距離／步行時間：「No, it's just a five-minute walk from here.（不遠，從這裡走路只要五分鐘）」。",
+        explanationEn: "Tom asks about distance ('Is it far from here?'). The correct reply directly answers the distance: 'No, it's just a five-minute walk from here.'"
       },
       {
         id: "dir-3",
@@ -1861,8 +1861,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "Did you buy any stamps at the post office?" }
         ],
         answer: "B",
-        explanationZh: "B 回答了路線指示「走過郵局，你就會在右邊看到它」，因此 A 一定是在問某個地點在哪裡，選 B。",
-        explanationEn: "B gives walking directions ('Walk past the post office, and you'll see it on your right'), so A must be asking for a location (B)."
+        explanationZh: "B 回答了路線指示「走過郵局，你就會在右邊看到它」，因此 A 一定是在問某個地點在哪裡：「Could you tell me where the Red Library is?」。",
+        explanationEn: "B gives walking directions ('Walk past the post office, and you'll see it on your right'), so A must be asking for a location ('Could you tell me where the Red Library is?')."
       },
       {
         id: "dir-4",
@@ -1876,8 +1876,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "It takes about twenty minutes by taxi." }
         ],
         answer: "C",
-        explanationZh: "David 問「請問我這樣走去巴士站方向對嗎？」，Sarah 應回答方向是否正確，C「抱歉，你需要往回走然後右轉」完全對應。",
-        explanationEn: "David asks whether he is heading in the right direction. C directly corrects his route."
+        explanationZh: "David 問「請問我這樣走去巴士站方向對嗎？」，Sarah 應回答方向是否正確：「Sorry, you need to go back and turn right.（抱歉，你需要往回走然後右轉）」。",
+        explanationEn: "David asks whether he is heading in the right direction. The correct reply directly corrects his route: 'Sorry, you need to go back and turn right.'"
       },
       {
         id: "dir-5",
@@ -1891,8 +1891,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "You can pay by cash or phone." }
         ],
         answer: "C",
-        explanationZh: "A 問「這附近最近的超市在哪裡？」，C「麵包店正對面就有一間」回答了位置（across from＝在……對面）。",
-        explanationEn: "A asks for the location ('Where is...'). C gives the exact location: 'right across from the bakery.'"
+        explanationZh: "A 問「這附近最近的超市在哪裡？」，應回答具體位置：「There is one right across from the bakery.（麵包店正對面就有一間）」（across from＝在……對面）。",
+        explanationEn: "A asks for the location ('Where is...'). The correct reply gives the exact location: 'There is one right across from the bakery.'"
       },
       {
         id: "dir-6",
@@ -1906,8 +1906,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "Yes, the park is a nice place to walk." }
         ],
         answer: "A",
-        explanationZh: "Kevin 問「我應該在第一個路口左轉嗎？」，A「不，改在第二個路口左轉」直接回答了轉彎指示。",
-        explanationEn: "Kevin asks which turning to take. A directly answers and corrects him."
+        explanationZh: "Kevin 問「我應該在第一個路口左轉嗎？」，應直接回答轉彎指示：「No, take the second turning on the left instead.（不，改在第二個路口左轉）」。",
+        explanationEn: "Kevin asks which turning to take. The correct reply directly answers and corrects him: 'No, take the second turning on the left instead.'"
       },
       {
         id: "dir-7",
@@ -1921,8 +1921,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "How many floors does the mall have?" }
         ],
         answer: "B",
-        explanationZh: "B 以 Yes 開頭並說「只要過了橋，它就在你面前」，因此 A 是一個關於位置的 Yes/No 問句：B「商場在河對面嗎？」。",
-        explanationEn: "B replies 'Yes, just cross the bridge and it's in front of you,' matching the Yes/No location question in B."
+        explanationZh: "B 以 Yes 開頭並說「只要過了橋，它就在你面前」，因此 A 是一個關於位置的 Yes/No 問句：「Is the shopping mall across the river?（商場在河對面嗎？）」。",
+        explanationEn: "B replies 'Yes, just cross the bridge and it's in front of you,' matching the Yes/No location question 'Is the shopping mall across the river?'."
       },
       {
         id: "dir-8",
@@ -1936,8 +1936,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "You're welcome. Have a nice day!" }
         ],
         answer: "D",
-        explanationZh: "對方說「非常感謝你為我指路」，禮貌的回應是 D「不客氣，祝你有美好的一天！」。",
-        explanationEn: "The polite response to 'Thank you very much' is 'You're welcome. Have a nice day!' (D)."
+        explanationZh: "對方說「非常感謝你為我指路」，禮貌的回應是：「You're welcome. Have a nice day!（不客氣，祝你有美好的一天！）」。",
+        explanationEn: "The polite response to 'Thank you very much' is 'You're welcome. Have a nice day!'."
       },
       {
         id: "dir-9",
@@ -1951,8 +1951,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "Let’s enjoy our dinner there." }
         ],
         answer: "B",
-        explanationZh: "A 問「從這裡搭哪路巴士可以到澳門旅遊塔？」，B「你可以搭 9A 號巴士，它在入口外面停站」直接回答路線號碼。",
-        explanationEn: "A asks 'Which bus goes to the Macao Tower?'. B directly answers with the bus number and stop info."
+        explanationZh: "A 問「從這裡搭哪路巴士可以到澳門旅遊塔？」，應直接回答路線號碼：「You can take Bus 9A. It stops outside the entrance.」。",
+        explanationEn: "A asks 'Which bus goes to the Macao Tower?'. The correct reply directly answers with the bus number and stop info ('You can take Bus 9A...')."
       },
       {
         id: "dir-10",
@@ -1966,8 +1966,8 @@ window.QUIZ_DATA = {
           { key: "D", text: "Who did you go to Senado Square with?" }
         ],
         answer: "B",
-        explanationZh: "B 給出步行路線「你可以沿著這條路走然後左轉」，因此 A 是在問如何前往議事亭前地（Senado Square），選 B。",
-        explanationEn: "B gives walking directions, answering B ('Excuse me, how can I get to Senado Square?')."
+        explanationZh: "B 給出步行路線「你可以沿著這條路走然後左轉」，因此 A 是在問如何前往議事亭前地：「Excuse me, how can I get to Senado Square?」。",
+        explanationEn: "B gives walking directions, answering 'Excuse me, how can I get to Senado Square?'."
       }
     ]
   }
