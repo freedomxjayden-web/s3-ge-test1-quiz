@@ -23,6 +23,7 @@
       gramTabWords: "3. 時間/地點字",
       gramTabTenses: "4. Tenses 總表",
       gramTabInventors: "5. 發明家對照表",
+      gramTabU3Vocab: "6. U3 詞彙＆釋義表",
       btnResume: "繼續練習",
       btnDiscard: "放棄",
       resumeTitle: (name) => `有未完成的練習：${name}`,
@@ -146,6 +147,7 @@
       gramTabWords: "3. Time & Place",
       gramTabTenses: "4. Tenses Table",
       gramTabInventors: "5. Inventors",
+      gramTabU3Vocab: "6. U3 Vocab & Meanings",
       btnResume: "Resume",
       btnDiscard: "Discard",
       resumeTitle: (name) => `Unfinished session: ${name}`,
@@ -1567,6 +1569,91 @@
               <li>${isZh ? "<strong>Volta</strong>（伏特）→ 電池 <strong>Battery</strong> ｜ <strong>Watt</strong>（瓦特）→ 蒸汽機 <strong>Steam engine</strong> ｜ <strong>Bell</strong>（鈴）→ 電話 <strong>Telephone</strong>" : "<strong>Volta</strong> → <strong>Battery</strong> | <strong>Watt</strong> → <strong>Steam engine</strong> | <strong>Bell</strong> → <strong>Telephone</strong>"}</li>
               <li>${isZh ? "<strong>Babbage</strong>（巴貝奇）→ <strong>Computer printer</strong> ｜ <strong>Baird</strong>（貝爾德）→ <strong>TV (1920s)</strong> ｜ <strong>Eastman</strong>（柯達）→ <strong>Camera</strong>" : "<strong>Babbage</strong> → <strong>Computer printer</strong> | <strong>Baird</strong> → <strong>TV (1920s)</strong> | <strong>Eastman</strong> → <strong>Camera</strong>"}</li>
               <li>${isZh ? "<strong>Spencer</strong> → <strong>Microwave</strong> ｜ <strong>Hunt</strong> → <strong>Safety pin</strong> ｜ <strong>Singer</strong> → <strong>Sewing machine</strong>" : "<strong>Spencer</strong> → <strong>Microwave</strong> | <strong>Hunt</strong> → <strong>Safety pin</strong> | <strong>Singer</strong> → <strong>Sewing machine</strong>"}</li>
+            </ul>
+          </div>
+        </div>
+      `);
+    }
+
+    if (show("u3vocab")) {
+      sections.push(`
+        <div class="grammar-card">
+          <h2>${isZh ? "六、Unit 3 釋義表（Meanings Table · Part I）" : "6A. Unit 3 Core Meanings Table (Part I)"}</h2>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>${isZh ? "單字 (Vocabulary)" : "Vocabulary"}</th>
+                  <th>${isZh ? "詞性" : "POS"}</th>
+                  <th>${isZh ? "英文釋義 (Meaning)" : "English Meaning"}</th>
+                  <th>${isZh ? "中文意思" : "Chinese"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>1</code></td><td class="arrow-col"><strong>generosity</strong></td><td><code>n.</code></td><td>a generous attitude</td><td>慷慨、大方</td></tr>
+                <tr><td><code>2</code></td><td class="arrow-col"><strong>back story</strong></td><td><code>n. phr.</code></td><td>history or background story of someone or something</td><td>背景故事</td></tr>
+                <tr><td><code>3</code></td><td class="arrow-col"><strong>impractical</strong></td><td><code>adj.</code></td><td>not sensible or possible for practical reasons</td><td>不切實際的</td></tr>
+                <tr><td><code>4</code></td><td class="arrow-col"><strong>shortlist</strong></td><td><code>v.</code></td><td>to put someone on a list of the most suitable people for a job or a competition</td><td>列入決選／入圍名單</td></tr>
+                <tr><td><code>5</code></td><td class="arrow-col"><strong>exceed</strong></td><td><code>v.</code></td><td>to be more than a particular number or amount</td><td>超過、超出</td></tr>
+                <tr><td><code>6</code></td><td class="arrow-col"><strong>neighbouring</strong></td><td><code>adj.</code></td><td>near the place where you are talking about</td><td>鄰近的、附近的</td></tr>
+                <tr><td><code>7</code></td><td class="arrow-col"><strong>nutritious</strong></td><td><code>adj.</code></td><td>containing plenty of natural substances that your body needs to stay healthy</td><td>有營養的</td></tr>
+                <tr><td><code>8</code></td><td class="arrow-col"><strong>suffocate</strong></td><td><code>v.</code></td><td>to die or make someone or something die by preventing from breathing in oxygen</td><td>窒息、使窒息</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 style="margin-top:20px;">${isZh ? "Unit 3 詞彙與搭配總表（Vocab Table · Part II–IV）" : "6B. Unit 3 Vocabulary & Phrases Table (Part II–IV)"}</h3>
+          <div class="table-scroll">
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>${isZh ? "單字 / 片語" : "Word / Phrase"}</th>
+                  <th>${isZh ? "詞性" : "POS"}</th>
+                  <th>${isZh ? "中文意思" : "Meaning (ZH)"}</th>
+                  <th>${isZh ? "工作紙搭配 / 考試提示" : "Collocation / Exam Tip"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="arrow-col"><strong>estate</strong></td><td><code>n.</code></td><td>莊園、地產、屋苑</td><td><code>develop the estate into...</code></td></tr>
+                <tr><td class="arrow-col"><strong>strive</strong></td><td><code>v.</code></td><td>努力、力求</td><td><code>doesn't strive to seek help</code> ⚠️</td></tr>
+                <tr><td class="arrow-col"><strong>accidentally</strong></td><td><code>adv.</code></td><td>意外地、不小心</td><td><code>accidentally dropped her phone</code></td></tr>
+                <tr><td class="arrow-col"><strong>category</strong></td><td><code>n.</code></td><td>類別、種類</td><td><code>each category of animals</code></td></tr>
+                <tr><td class="arrow-col"><strong>invention</strong></td><td><code>n.</code></td><td>發明</td><td><code>the invention of the internet</code></td></tr>
+                <tr><td class="arrow-col"><strong>impactful</strong></td><td><code>adj.</code></td><td>有重大影響力的</td><td><code>the most impactful developments</code></td></tr>
+                <tr><td class="arrow-col"><strong>stage</strong></td><td><code>n.</code></td><td>階段</td><td><code>in the final stage of rehearsals</code></td></tr>
+                <tr><td class="arrow-col"><strong>appreciate</strong></td><td><code>v.</code></td><td>欣賞、感激</td><td><code>focused on perfecting... and appreciating</code> ⚠️</td></tr>
+                <tr><td class="arrow-col"><strong>soggy</strong></td><td><code>adj.</code></td><td>濕透的、軟糊糊的</td><td>*(Word box distractor)*</td></tr>
+                <tr><td class="arrow-col"><strong>entertainment</strong></td><td><code>n.</code></td><td>娛樂</td><td>*(Word box distractor)*</td></tr>
+                <tr><td class="arrow-col"><strong>accurately</strong></td><td><code>adv.</code></td><td>準確地</td><td><code>accurately demonstrates</code> ⚠️ (adv. + v.)</td></tr>
+                <tr><td class="arrow-col"><strong>obstacle</strong></td><td><code>n.</code></td><td>障礙、困難</td><td><code>faced an obstacle</code></td></tr>
+                <tr><td class="arrow-col"><strong>interchangeable</strong></td><td><code>adj.</code></td><td>可互換的</td><td><code>supplies were interchangeable</code></td></tr>
+                <tr><td class="arrow-col"><strong>test</strong></td><td><code>v.</code></td><td>測試</td><td><code>As we tested our final model</code> ⚠️ (past tense)</td></tr>
+                <tr><td class="arrow-col"><strong>ideate</strong></td><td><code>v.</code></td><td>構思、發想創意</td><td><code>took time to ideate new ways</code></td></tr>
+                <tr><td class="arrow-col"><strong>desirable</strong></td><td><code>adj.</code></td><td>理想的、令人嚮往的</td><td>*(Word box distractor)*</td></tr>
+                <tr><td class="arrow-col"><strong>energy-efficient</strong></td><td><code>adj.</code></td><td>節能的、高能效的</td><td><code>the most energy-efficient model</code></td></tr>
+                <tr><td class="arrow-col"><strong>built-in</strong></td><td><code>adj.</code></td><td>內建的、內置的</td><td><code>a built-in GPS</code></td></tr>
+                <tr><td class="arrow-col"><strong>feature</strong></td><td><code>n.</code></td><td>特色、特點</td><td><code>'smart' brakes feature</code> / <code>One feature is...</code></td></tr>
+                <tr><td class="arrow-col"><strong>demand for</strong></td><td><code>n. phr.</code></td><td>對……的需求</td><td><code>a huge demand for this bike</code></td></tr>
+                <tr><td class="arrow-col"><strong>moveable</strong></td><td><code>adj.</code></td><td>可移動／可調節的</td><td><code>a moveable seat</code></td></tr>
+                <tr><td class="arrow-col"><strong>low-cost</strong></td><td><code>adj.</code></td><td>低成本的</td><td>*(Word box distractor)*</td></tr>
+                <tr><td class="arrow-col"><strong>prototype</strong></td><td><code>n.</code></td><td>原型機、試作模型</td><td><code>still in development, have a prototype</code></td></tr>
+                <tr><td class="arrow-col"><strong>function</strong></td><td><code>n.</code></td><td>功能、用途</td><td><code>What's the function of this button?</code></td></tr>
+                <tr><td class="arrow-col"><strong>solution to</strong></td><td><code>n. phr.</code></td><td>……的解決辦法</td><td><code>a solution to that problem</code> ⚠️ (別漏 <code>to</code>)</td></tr>
+                <tr><td class="arrow-col"><strong>inspired by</strong></td><td><code>v. phr.</code></td><td>受……啟發</td><td><code>were inspired by your time</code></td></tr>
+                <tr><td class="arrow-col"><strong>design</strong></td><td><code>n.</code></td><td>設計、設計圖</td><td><code>showed many teachers my design</code></td></tr>
+                <tr><td class="arrow-col"><strong>launch</strong></td><td><code>n. / v.</code></td><td>上市、發布</td><td><code>a launch date</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grammar-callout warn">
+            <strong>${isZh ? "⚠️ 老師訂正過的 5 個必考詞形／陷阱：" : "⚠️ 5 Key Exam Traps to Watch:"}</strong>
+            <ul>
+              <li><code>(not) strive</code> → <strong><code>doesn't strive</code></strong>（第三人稱單數否定）</li>
+              <li><code>focused on perfecting ... and ______</code> → <strong><code>appreciating</code></strong>（與 perfecting 並列用 V-ing）</li>
+              <li><code>______ demonstrates</code> → <strong><code>accurately</code></strong>（副詞修飾動詞，唔好用 desirable）</li>
+              <li><code>As we ______ our final model</code> → <strong><code>tested</code></strong>（全段過去式）</li>
+              <li><code>a ______ that problem</code> → <strong><code>solution to</code></strong>（記得加介系詞 <code>to</code>）</li>
             </ul>
           </div>
         </div>
