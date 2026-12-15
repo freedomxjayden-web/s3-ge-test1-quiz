@@ -182,9 +182,6 @@
             <button class="btn btn-primary" id="fillSubmitBtn" type="button" data-i18n="btnCheckAnswer">
               提交答案
             </button>
-            <button class="btn btn-secondary" id="fillRevealBtn" type="button" data-i18n="btnRevealAnswer">
-              看答案
-            </button>
           </div>
           <div class="fill-tip" data-i18n="fillTip">輸入答案後按 Enter 提交（不區分大小寫；不懂可按「看答案」）</div>
         </div>
@@ -201,6 +198,10 @@
         </div>
 
         <div class="question-footer">
+          <button class="btn btn-secondary" id="revealAnswerBtn" type="button">
+            <span>👀</span>
+            <span data-i18n="btnRevealAnswer">看答案</span>
+          </button>
           <button class="btn btn-primary btn-lg" id="nextQuestionBtn" type="button" style="display: none;">
             <span id="nextQuestionBtnText">下一題</span> →
           </button>

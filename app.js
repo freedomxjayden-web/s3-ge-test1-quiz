@@ -707,6 +707,7 @@
     const fillContainer = document.getElementById("fillContainer");
     const feedbackBox = document.getElementById("feedbackBox");
     const feedbackDiff = document.getElementById("feedbackDiff");
+    const revealBtn = document.getElementById("revealAnswerBtn");
     const nextBtn = document.getElementById("nextQuestionBtn");
 
     // Strip "Word Box: ..." from context box if we render interactive word bank chips instead
@@ -778,11 +779,9 @@
 
       const fillInput = document.getElementById("fillInput");
       const fillSubmitBtn = document.getElementById("fillSubmitBtn");
-      const fillRevealBtn = document.getElementById("fillRevealBtn");
       fillInput.placeholder = t("fillPlaceholder");
       fillInput.disabled = session.answered;
       fillSubmitBtn.disabled = session.answered;
-      fillRevealBtn.disabled = session.answered;
       fillInput.classList.remove("correct", "wrong");
 
       if (session.answered) {
@@ -830,6 +829,7 @@
       }
 
       document.getElementById("feedbackExplanationText").textContent = getExplanation(q);
+      revealBtn.style.display = "none";
       nextBtn.style.display = "inline-flex";
       document.getElementById("nextQuestionBtnText").textContent =
         session.index === total - 1 ? t("btnFinish") : t("btnNext");
@@ -837,6 +837,7 @@
     } else {
       feedbackBox.style.display = "none";
       feedbackDiff.style.display = "none";
+      revealBtn.style.display = "inline-flex";
       nextBtn.style.display = "none";
     }
   }
@@ -868,7 +869,7 @@
     recordAnswer(q, raw, isCorrect);
   }
 
-  function revealFillAnswer() {
+  function revealAnswer() {
     if (!session || session.answered) return;
     const q = session.questions[session.index];
     recordAnswer(q, "__revealed__", false);
@@ -1274,7 +1275,7 @@
   });
 
   document.getElementById("fillSubmitBtn").addEventListener("click", submitFillAnswer);
-  document.getElementById("fillRevealBtn").addEventListener("click", revealFillAnswer);
+  document.getElementById("revealAnswerBtn").addEventListener("click", revealAnswer);
   document.getElementById("nextQuestionBtn").addEventListener("click", nextQuestion);
 
   // Unified Keyboard Handler (fixes double-Enter and disabled-input edge cases)
